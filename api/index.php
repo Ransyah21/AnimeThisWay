@@ -1,6 +1,10 @@
 <?php
 
-// 1. Buat struktur folder writable di /tmp Vercel
+use Illuminate\Http\Request;
+
+define('LARAVEL_START', microtime(true));
+
+// 1. Buat folder temporary writable di /tmp Vercel
 $tmpStorage = '/tmp/storage';
 $tmpBootstrap = '/tmp/bootstrap/cache';
 
@@ -18,13 +22,21 @@ foreach ($dirs as $dir) {
     }
 }
 
-// 2. Paksa Laravel simpan cache bootstrap & config di /tmp
+// 2. Set variabel lingkungan wajib Vercel
+putenv("APP_STORAGE={$tmpStorage}");
+putenv("VIEW_COMPILED_PATH={$tmpStorage}/framework/views");
 putenv("APP_SERVICES_CACHE={$tmpBootstrap}/services.php");
 putenv("APP_PACKAGES_CACHE={$tmpBootstrap}/packages.php");
-putenv("APP_CONFIG_CACHE={$tmpBootstrap}/config.php");
-putenv("APP_ROUTES_CACHE={$tmpBootstrap}/routes.php");
-putenv("APP_EVENTS_CACHE={$tmpBootstrap}/events.php");
-putenv("VIEW_COMPILED_PATH={$tmpStorage}/framework/views");
 
-// 3. Masuk ke index utama Laravel
-require __DIR__ . '/../public/index.php';
+// 3. Load Composer & App
+require __DIR__ . '/../vendor/autoload.php';
+
+/** @var \Illuminate\Foundation\Application $app */
+$app = require_once __DIR__ . '/../bootstrap/app.php';
+
+// 4. Bind path storage baru ke aplikasi Laravel
+$app->useStoragePath($tmpStorage);
+
+// 5. Eksekusi Request
+$response = $app->handleRequest(Request::capture());
+$response->send();
