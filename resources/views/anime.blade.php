@@ -25,7 +25,11 @@
             --radius-main: 18px;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { 
+            box-sizing: border-box; margin: 0; padding: 0; 
+            -webkit-tap-highlight-color: transparent !important;
+            outline: none !important;
+        }
         body {
             background: var(--bg-dark); color: var(--text-main);
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -140,7 +144,13 @@
 <body>
 
 <div class="container">
-    <a href="{{ url()->previous() != url()->current() ? url()->previous() : '/' }}" class="nav-back">
+    @php
+        $prevUrl = url()->previous();
+        // Cek jika halaman sebelumnya berasal dari /watch atau sama dengan halaman sekarang, lempar langsung ke Beranda (/)
+        $backLink = (str_contains($prevUrl, '/watch/') || $prevUrl == url()->current()) ? url('/') : $prevUrl;
+    @endphp
+
+    <a href="{{ $backLink }}" class="nav-back">
         <i class="fas fa-arrow-left"></i> Kembali ke Katalog
     </a>
 
@@ -207,6 +217,7 @@
                     @endif
                 </div>
 
+                <!-- ALERT HANYA MUNCUL JIKA SERVER ATAU LOKAL HP TIDAK PUNYA FILE VIDEO -->
                 <div class="empty-alert" id="hdd-warning-alert" style="{{ !empty($selectedAnime['has_local_video']) ? 'display:none;' : 'display:block;' }}">
                     <i class="fas fa-box-open" style="font-size:26px; margin-bottom:8px;"></i>
                     <div style="font-weight:700;">Belum Di-download Ke HDD Server</div>
@@ -236,17 +247,40 @@
 </div>
 
 <script>
-// HELPER NORMALIZE KATA UNTUK PEKA MATCHING ANIME LOKAL HP
+// Helper Ambil Nomor Season dari Slug (Support: 4th, 4rd, s4, season 4)
+function extractSeasonNum(str) {
+    if (!str) return null;
+    const cleanStr = str.toLowerCase();
+    
+    // Tangkap angka sebelum st/nd/rd/th season (termasuk typos 4rd)
+    const ordinalMatch = cleanStr.match(/(\d+)(?:st|nd|rd|th)[\s\-]*season/i);
+    if (ordinalMatch) return parseInt(ordinalMatch[1]);
+
+    // Tangkap format season 4, season-4, atau s4
+    const standardMatch = cleanStr.match(/season[\s\-]?(\d+)|(?:^|[^a-z0-9])s(\d{1,2})(?:[^a-z0-9]|$)/i);
+    if (standardMatch) return parseInt(standardMatch[1] || standardMatch[2]);
+
+    return null;
+}
+
 function superNormalize(str) {
     return str.toLowerCase()
-        .replace(/[^a-z0-9]/g, '') // Hapus simbol, strip, spasi, apostrof
-        .replace(/season\d+|s\d+|ovas?|breaktime/gi, '');
+        .replace(/(\d+)(?:st|nd|rd|th)[\s\-]*season/gi, '')
+        .replace(/season\s*\d+|(?:^|[^a-z0-9])s\d{1,2}(?:[^a-z0-9]|$)/gi, '')
+        .replace(/ovas?|breaktime|part\s*\d+/gi, '')
+        .replace(/[^a-z0-9]/g, '');
 }
 
 document.addEventListener('DOMContentLoaded', async function() {
-    const currentSlug  = "{{ $selectedAnime['slug'] }}";
-    const mainGrid     = document.getElementById('main-ep-grid');
-    const warningAlert = document.getElementById('hdd-warning-alert');
+    const currentSlug    = "{{ $selectedAnime['slug'] }}";
+    const mainGrid       = document.getElementById('main-ep-grid');
+    const warningAlert   = document.getElementById('hdd-warning-alert');
+    const hasServerVideo = {{ !empty($selectedAnime['has_local_video']) ? 'true' : 'false' }};
+
+    if (hasServerVideo) {
+        if (warningAlert) warningAlert.style.display = 'none';
+        return;
+    }
 
     if (typeof localforage === 'undefined') return;
 
@@ -254,42 +288,52 @@ document.addEventListener('DOMContentLoaded', async function() {
         const keys = await localforage.keys();
         const handleKeys = keys.filter(k => k.startsWith('handles_'));
 
-        let cleanTarget = superNormalize(currentSlug);
+        const targetSeason = extractSeasonNum(currentSlug);
+        const cleanTarget   = superNormalize(currentSlug);
 
         const matchedKey = handleKeys.find(k => {
-            let keyName = k.replace('handles_', '');
+            let keyName   = k.replace('handles_', '');
+            let keySeason = extractSeasonNum(keyName);
+
+            // Cek Season Strict
+            if (targetSeason !== null) {
+                if (keySeason === null || targetSeason !== keySeason) {
+                    return false;
+                }
+            } else {
+                if (keySeason !== null && keySeason > 1) {
+                    return false;
+                }
+            }
+
+            if (currentSlug.includes('ova') && !keyName.toLowerCase().includes('ova')) return false;
+            if (currentSlug.includes('break-time') && !keyName.toLowerCase().includes('break-time')) return false;
+
             let cleanKey = superNormalize(keyName);
-
-            // Filter Season / OVA
-            if (currentSlug.includes('ova') && !keyName.includes('ova')) return false;
-            if (currentSlug.includes('break-time') && !keyName.includes('break-time')) return false;
-
-            // Peka Fuzzy Matching (Komori-san, Komori, ReZero, dll)
-            return cleanTarget.includes(cleanKey) || cleanKey.includes(cleanTarget) || (cleanTarget.length > 5 && cleanKey.includes(cleanTarget.substring(0, 6)));
+            return cleanTarget === cleanKey || 
+                   cleanTarget.includes(cleanKey) || 
+                   cleanKey.includes(cleanTarget);
         });
 
         if (matchedKey) {
             const episodes = await localforage.getItem(matchedKey) || [];
-            
             if (episodes.length > 0) {
                 if (warningAlert) warningAlert.style.display = 'none';
                 if (mainGrid) {
                     mainGrid.style.display = 'grid';
-                    
-                    // Direct Link ke Halaman Watch
                     mainGrid.innerHTML = episodes.map(e => `
                         <a href="/watch/${currentSlug}/episode-${e.episode}?source=local_hp" class="ep-card" style="border-color: #28a745;">
                             <i class="fas fa-play" style="color:#28a745; font-size:11px;"></i> Eps ${e.episode}
                         </a>
                     `).join('');
                 }
-            }
-        } else {
-            if (warningAlert) warningAlert.style.display = 'block';
-            if (mainGrid && !{{ !empty($selectedAnime['has_local_video']) ? 'true' : 'false' }}) {
-                mainGrid.style.display = 'none';
+                return;
             }
         }
+
+        if (warningAlert) warningAlert.style.display = 'block';
+        if (mainGrid) mainGrid.style.display = 'none';
+
     } catch(e) { console.error(e); }
 });
 </script>

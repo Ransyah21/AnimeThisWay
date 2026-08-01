@@ -8,8 +8,8 @@
     <meta name="apple-mobile-web-app-title" content="AnimeThisWay">
 
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AnimeThisWay - Portal Informasi & Pemutar Anime</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>AnimeThisWay</title>
     <link rel="icon" href="Gambar/Logo-APL-Myanime.png" type="image/x-icon" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,16 +20,29 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
 
     <style>
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { width: 100%; min-height: 100vh; scroll-behavior: smooth; }
+      /* FIX 2: ILANGIN HIGHLIGHT BIRU & OUTLINE PAS DI-TAP DI HP */
+      * { 
+        margin: 0; padding: 0; box-sizing: border-box; 
+        -webkit-tap-highlight-color: transparent !important;
+        outline: none !important;
+      }
+      
+      html, body { 
+        width: 100%; min-height: 100vh; scroll-behavior: smooth; 
+        /* FIX 1: HILANGKAN DOUBLE SCROLLBAR */
+        scrollbar-width: none; 
+        -ms-overflow-style: none;
+      }
+      html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 
       body {
         background-color: #0c0c0e; color: #f0f0f0; font-family: 'Inter', sans-serif;
         overflow-x: hidden;
         background-image: radial-gradient(ellipse 1200px 700px at 50% -10%, rgba(255,162,0,0.08), transparent 60%);
         position: relative; z-index: 1;
+        padding-bottom: 0px;
       }
-      body::-webkit-scrollbar { display: none; }
+      body.no-scroll { overflow: hidden !important; }
 
       #splash-screen {
         position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -63,6 +76,20 @@
 
       #particles-background { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: -2; overflow: hidden; }
       .container { max-width: 1350px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 2; }
+
+      /* NOTIFIKASI TOAST */
+      #toast-container {
+        position: fixed; bottom: 30px; left: 30px; z-index: 9999999;
+        display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+      }
+      .toast-msg {
+        background: rgba(26, 26, 29, 0.95); border: 1px solid #ffa200; color: #fff;
+        padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 600;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.8), 0 0 15px rgba(255,162,0,0.3);
+        display: flex; align-items: center; gap: 10px; backdrop-filter: blur(8px);
+        animation: toastIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      }
+      @keyframes toastIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
       /* NAVBAR ULTIMATE */
       .abt {
@@ -114,8 +141,21 @@
       .nav-search-container.active .nav-search-icon-inside { opacity: 1; }
 
       .nav-hamburger {
-        display: none; background: none; border: none; color: #ffa200; font-size: 22px; cursor: pointer; padding: 4px;
+        display: none; background: none; border: none; cursor: pointer; padding: 8px;
+        width: 40px; height: 40px; position: relative; flex-direction: column;
+        align-items: center; justify-content: center; gap: 5px; z-index: 1002;
       }
+      .burger-line {
+        display: block; width: 22px; height: 2.5px; border-radius: 3px;
+        background: #ffa200; transition: transform 0.35s cubic-bezier(.68,-0.55,.27,1.55), opacity 0.25s ease, width 0.3s ease;
+      }
+      .nav-hamburger.active .burger-line:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+      .nav-hamburger.active .burger-line:nth-child(2) { opacity: 0; width: 0; }
+      .nav-hamburger.active .burger-line:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+      .nav-menu-eyebrow, .mobile-menu-header { display: none; }
+
+      .mobile-bottom-nav { display: none; }
 
       /* FULL WIDTH HERO BANNER */
       .hero-slider-fullwidth {
@@ -167,7 +207,9 @@
       }
       .dot-item.active { background: #ffa200; width: 24px; border-radius: 10px; box-shadow: 0 0 10px #ffa200; }
 
-      .season-nav { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 25px; }
+      .season-nav { 
+        display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 25px; 
+      }
       .season-tab {
         padding: 8px 16px; border-radius: 20px; background: #1a1a1d; color: #aaa;
         border: 1px solid #2a2a2e; text-decoration: none; font-size: 12.5px; font-weight: 600; transition: all 0.25s ease; white-space: nowrap;
@@ -188,9 +230,14 @@
 
       .section-header {
         display: flex; justify-content: space-between; align-items: center;
-        margin-bottom: 22px; flex-wrap: wrap; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #222;
+        margin-bottom: 15px; margin-top: 35px; flex-wrap: wrap; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid #222;
       }
-      .section-header h2 { color: #ffa200; font-size: 18px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 10px; }
+      .section-header h2 { color: #ffa200; font-size: 17px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 10px; font-family: 'Play', sans-serif; }
+      .link-view-more {
+        color: #ffa200; font-size: 12.5px; text-decoration: none; font-weight: 700; transition: all 0.2s;
+        display: inline-flex; align-items: center; gap: 4px;
+      }
+      .link-view-more:hover { color: #ff8c00; text-decoration: underline; }
 
       .view-switcher { display: flex; gap: 4px; background: #161618; padding: 4px; border-radius: 8px; border: 1px solid #2a2a2e; }
       .view-btn {
@@ -200,7 +247,11 @@
       .view-btn:hover { color: #fff; }
       .view-btn.active { background: #ffa200; color: #121212; font-weight: 700; }
 
-      .anime-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 16px; }
+      .anime-list { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 16px; 
+      }
       .anime-item {
         background-color: #1a1a1d; border-radius: 12px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
         text-align: center; display: flex; flex-direction: column; overflow: hidden; width: 100%;
@@ -212,7 +263,13 @@
       .anime-item img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease, filter 0.35s ease; }
       .anime-item .anime-image-link:hover img { transform: scale(1.08); }
 
-      /* BADGE ANIMASI COUNTDOWN TIMER NGIKUTIN KURSOR MOUSE */
+      .airing-schedule-tag {
+        position: absolute; bottom: 6px; left: 6px; right: 6px;
+        background: rgba(18, 18, 20, 0.88); border: 1px solid rgba(255, 162, 0, 0.6);
+        color: #ffa200; font-size: 9.5px; font-weight: 800; border-radius: 6px;
+        padding: 3px 6px; backdrop-filter: blur(4px); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+
       #cursor-countdown-badge {
         position: fixed !important;
         top: 0; left: 0;
@@ -239,7 +296,6 @@
         visibility: visible !important;
       }
 
-      /* CSS GLOBAL FLOATING TOOLTIP NEMPEL KURSOR */
       #global-hover-card {
         position: fixed !important;
         width: 280px;
@@ -283,7 +339,6 @@
       }
       .btn-hover-watch:hover { background: #ff8c00; }
 
-      /* EFEK BLUR SENSOR 18+ */
       .anime-item.nsfw-blurred img { filter: blur(18px) grayscale(80%); pointer-events: none; }
       .nsfw-overlay-badge {
         position: absolute; inset: 0; z-index: 5; background: rgba(0,0,0,0.65); backdrop-filter: blur(8px);
@@ -331,28 +386,8 @@
         transition: all 0.25s ease; white-space: nowrap; box-shadow: 0 4px 12px rgba(255,162,0,0.2);
       }
 
-      @media (max-width: 768px) {
-        .nav-hamburger { display: block; }
-        .nav-links {
-          position: fixed; top: 52px; right: -100%; width: 250px; background: rgba(20, 20, 24, 0.98);
-          flex-direction: column; padding: 20px; gap: 12px; border-left: 1px solid rgba(255, 162, 0, 0.3);
-          border-bottom: 1px solid rgba(255, 162, 0, 0.3); transition: right 0.3s ease; box-shadow: -5px 10px 25px rgba(0,0,0,0.8);
-          backdrop-filter: blur(12px); border-bottom-left-radius: 12px;
-        }
-        .nav-links.show { right: 0; }
-        .abt a { width: 100%; text-align: left; padding: 10px 14px; font-size: 14px; }
-        .hero-slider-fullwidth { height: 230px; margin-top: 48px; }
-        .hero-slide-container { padding: 0 15px 15px; }
-        .hero-slide-synopsis { display: none; }
-        .hero-slider-dots { right: 15px; bottom: 12px; }
-        #global-hover-card, #cursor-countdown-badge { display: none !important; }
-        .season-nav { justify-content: flex-start; overflow-x: auto; padding-bottom: 8px; }
-        .season-nav::-webkit-scrollbar { display: none; }
-        .anime-list:not(.list-mode) { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-        .anime-list.list-mode .btn-detail-link { display: none !important; }
-      }
-
-      .popup-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+      /* FIX 3 & 4: NATIVE BOTTOM SHEET MODAL (BISA SWIPE NAIK-TURUN DI HP) */
+      .popup-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
       .popup-modal.visible { display: flex; }
       .popup-modal-content { background-color: #1a1a1d; padding: 25px; border-radius: 16px; width: 100%; max-width: 850px; max-height: 85vh; overflow-y: auto; border: 1px solid rgba(255, 162, 0, 0.3); position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
       .popup-modal-close { position: absolute; top: 15px; right: 18px; background: none; border: none; color: #aaa; font-size: 26px; cursor: pointer; }
@@ -361,10 +396,11 @@
       .genre-btn { padding: 8px 16px; background: #26262a; border: 1px solid #333; border-radius: 25px; color: #ddd; cursor: pointer; font-weight: 600; font-size: 12.5px; text-decoration: none; transition: all 0.2s; }
       .genre-btn:hover, .genre-btn.selected { background: #ffa200; color: #121212; border-color: #ffa200; font-weight: 700; }
 
-      .pagination-container { margin: 25px 0; display: flex; justify-content: center; }
-      .pagination-btn { padding: 10px 20px; background: #ffa200; color: #121212; font-weight: 700; text-decoration: none; border-radius: 8px; transition: all 0.2s; font-size: 13px; }
+      .pagination-container { margin: 35px 0 20px; display: flex; justify-content: center; gap: 12px; }
+      .pagination-btn { padding: 10px 22px; background: #ffa200; color: #121212; font-weight: 700; text-decoration: none; border-radius: 8px; transition: all 0.2s; font-size: 13px; box-shadow: 0 4px 15px rgba(255,162,0,0.2); }
+      .pagination-btn:hover { background: #ff8c00; transform: translateY(-2px); }
 
-      .footer { background-color: #111113; color: #aaa; padding: 40px 0 25px; font-size: 13.5px; margin-top: 60px; border-top: 1px solid #222; }
+      .footer { background-color: #111113; color: #aaa; padding: 40px 0 25px; font-size: 13.5px; margin-top: 40px; border-top: 1px solid #222; }
       .footer-section { display: flex; justify-content: space-between; flex-wrap: wrap; max-width: 1200px; margin: 0 auto; padding: 0 20px; gap: 30px; }
       .footer-item { flex: 1; min-width: 220px; text-align: left; }
       .footer-item h3 { color: #ffa200; font-size: 16px; margin-bottom: 14px; font-family: 'Play', sans-serif; display: flex; align-items: center; gap: 8px; }
@@ -372,11 +408,127 @@
       .footer-item a { color: #ccc; text-decoration: none; }
       .footer-bottom { text-align: center; margin-top: 30px; padding-top: 15px; border-top: 1px solid #1a1a1d; color: #666; font-size: 12.5px; }
 
-      #scrollToTopBtn { position: fixed; bottom: 20px; right: 20px; z-index: 1050; width: 44px; height: 44px; border-radius: 50%; background-color: #ffa200; color: #121212; border: none; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateY(100px); transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+      #scrollToTopBtn { position: fixed; bottom: 75px; right: 20px; z-index: 1050; width: 44px; height: 44px; border-radius: 50%; background-color: #ffa200; color: #121212; border: none; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateY(100px); transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
       #scrollToTopBtn.visible { opacity: 1; transform: translateY(0); }
+
+      /* STYLING KHUSUS TAMPILAN MOBILE (HP) < 768px */
+      @media (max-width: 768px) {
+        body { padding-bottom: 65px; }
+        #scrollToTopBtn { bottom: 75px; }
+
+        .nav-hamburger { display: flex; }
+        .nav-hamburger.active { display: none !important; }
+
+        .nav-menu-eyebrow {
+          display: block !important;
+          font-size: 10.5px; font-weight: 800; letter-spacing: 1.5px; color: #ffa200;
+          text-transform: uppercase; margin: 18px 4px 8px; opacity: 0.9;
+        }
+
+        .mobile-hide-drawer-item { display: none !important; }
+
+        .mobile-menu-header {
+          display: flex !important; align-items: center; justify-content: space-between;
+          padding: 20px 4px 18px; position: sticky; top: 0;
+          background: #0c0c0f; margin-bottom: 6px; z-index: 2;
+        }
+        .mobile-menu-header .mmh-title {
+          font-family: 'Play', sans-serif; color: #ffa200; font-size: 18px; font-weight: 700;
+          display: flex; align-items: center; gap: 8px;
+        }
+        .mobile-menu-close {
+          background: rgba(255,162,0,0.15); border: 1px solid rgba(255,162,0,0.4); color: #ffa200;
+          width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+          font-size: 16px; cursor: pointer;
+        }
+
+        .nav-links {
+          position: fixed; inset: 0; width: 100%; height: 100dvh;
+          background: rgba(12, 12, 15, 0.97) !important;
+          backdrop-filter: blur(25px) !important; -webkit-backdrop-filter: blur(25px) !important;
+          flex-direction: column; align-items: stretch; justify-content: flex-start;
+          gap: 0; padding: 0 18px 30px;
+          transform: translateX(100%);
+          transition: transform 0.35s cubic-bezier(.16,1,.3,1);
+          overflow-y: auto; z-index: 9999;
+          scrollbar-width: none;
+        }
+        .nav-links.show { transform: translateX(0); }
+
+        .abt .nav-links a.nav-menu-item,
+        .abt .nav-links .nav-menu-item {
+          display: flex !important; align-items: center; width: 100%;
+          padding: 12px 14px; border-radius: 12px; margin-bottom: 8px;
+          background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+          color: #e8e8e8 !important; font-size: 14px; font-weight: 600;
+        }
+        .abt .nav-links a.nav-menu-item.active {
+          background: rgba(255,162,0,0.15) !important; border-color: rgba(255,162,0,0.5) !important; color: #ffa200 !important;
+        }
+
+        .hero-slider-fullwidth { height: 230px; margin-top: 48px; }
+        .hero-slide-container { padding: 0 15px 15px; }
+        .hero-slide-synopsis { display: none; }
+        .hero-slider-dots { right: 15px; bottom: 12px; }
+        #global-hover-card, #cursor-countdown-badge { display: none !important; }
+
+        .season-nav { 
+          display: flex; flex-wrap: nowrap !important; justify-content: flex-start; 
+          overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px;
+          -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        }
+        .season-nav::-webkit-scrollbar { display: none; }
+        .season-tab { flex: 0 0 auto; }
+
+        .anime-list:not(.list-mode) { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .anime-list.list-mode .btn-detail-link { display: none !important; }
+
+        .mobile-bottom-nav {
+          display: flex !important;
+          position: fixed; bottom: 0; left: 0; right: 0; height: 60px;
+          background: rgba(18, 18, 20, 0.96); backdrop-filter: blur(12px);
+          border-top: 1px solid rgba(255, 162, 0, 0.25); z-index: 1000;
+          justify-content: space-around; align-items: center; padding: 0 5px;
+        }
+        .mobile-bottom-nav a {
+          display: flex; flex-direction: column; align-items: center; justify-content: center;
+          color: #aaa; text-decoration: none; font-size: 10.5px; font-weight: 600; gap: 3px; flex: 1; transition: all 0.2s ease;
+        }
+        .mobile-bottom-nav a i { font-size: 17px; }
+        .mobile-bottom-nav a.active, .mobile-bottom-nav a:active { color: #ffa200; }
+
+        /* FIX 3 & 4: DESAIN SWIPEABLE BOTTOM SHEET KHUSUS MOBILE */
+        .popup-modal {
+          align-items: flex-end !important;
+          padding: 0 !important;
+        }
+        .popup-modal-content {
+          border-bottom-left-radius: 0 !important;
+          border-bottom-right-radius: 0 !important;
+          border-top-left-radius: 24px !important;
+          border-top-right-radius: 24px !important;
+          max-height: 80vh !important;
+          padding: 15px 20px 30px !important;
+          transform: translateY(100%);
+          transition: transform 0.35s cubic-bezier(0.1, 1, 0.1, 1) !important;
+          border: 1px solid rgba(255, 162, 0, 0.4) !important;
+          border-bottom: none !important;
+        }
+        .popup-modal.visible .popup-modal-content {
+          transform: translateY(0);
+        }
+        /* SWIPE HANDLE (GARIS DI ATAS BOTTOM SHEET) */
+        .sheet-drag-handle {
+          width: 40px; height: 5px; background: rgba(255,255,255,0.3);
+          border-radius: 10px; margin: 0 auto 15px; display: block;
+        }
+      }
     </style>
   </head>
   <body>
+    <!-- CONTAINER TOAST NOTIFIKASI -->
+    <div id="toast-container"></div>
+
     <!-- SPLASH SCREEN -->
     <div id="splash-screen">
       <div class="splash-logo-text">AnimeThisWay</div>
@@ -399,7 +551,7 @@
 
     <div id="particles-background"></div>
 
-    <!-- NAVBAR -->
+    <!-- NAVBAR UTAMA -->
     <nav class="abt">
       <a href="{{ url('/') }}" class="nav-brand-animated">
         @foreach(str_split('AnimeThisWay') as $char)
@@ -407,39 +559,75 @@
         @endforeach
       </a>
 
-      <button type="button" class="nav-hamburger" id="hamburger-btn">
-        <i class="fas fa-bars"></i>
+      <!-- SEARCH BAR UTAMA PADA NAVBAR -->
+      <div class="nav-search-container" id="nav-search-wrapper" style="margin-left: auto; margin-right: 10px;">
+        <i class="fas fa-search nav-search-icon-inside"></i>
+        <form action="{{ url('/') }}" method="GET" id="nav-search-form">
+          <input type="text" name="search" id="nav-search-input" class="nav-search-input" placeholder="Cari anime..." value="{{ $search ?? '' }}" />
+        </form>
+        <button type="button" class="nav-search-btn" id="nav-search-toggle-btn" title="Cari Anime">
+          <i class="fas fa-search"></i>
+        </button>
+      </div>
+
+      <button type="button" class="nav-hamburger" id="hamburger-btn" aria-label="Buka menu">
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
       </button>
 
+      <!-- SLIDE DRAWER MENU SIDE-SHEET -->
       <div class="nav-links" id="nav-links-menu">
-        <a href="{{ url('/') }}" class="{{ request()->is('/') && !request('local_only') && empty($selectedSeason) && !request('browse_all') ? 'active' : '' }}">Beranda</a>
-        <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">Tentang Kami</a>
-        <a href="#" id="genre-popup-btn">Kategori Genre</a>
-        <a href="#" id="mylist-btn"><i class="fas fa-bookmark" style="color:#ffa200"></i> My List (<span id="mylist-count">0</span>)</a>
 
-        <div class="nav-search-container" id="nav-search-wrapper">
-          <i class="fas fa-search nav-search-icon-inside"></i>
-          <form action="{{ url('/') }}" method="GET" id="nav-search-form">
-            <input type="text" name="search" id="nav-search-input" class="nav-search-input" placeholder="Cari anime..." value="{{ $search ?? '' }}" />
-          </form>
-          <button type="button" class="nav-search-btn" id="nav-search-toggle-btn" title="Cari Anime">
-            <i class="fas fa-search"></i>
+        <!-- HEADER MENU HP -->
+        <div class="mobile-menu-header">
+          <span class="mmh-title"><i class="fas fa-fire"></i> Menu Utama</span>
+          <button type="button" class="mobile-menu-close" id="mobile-menu-close-btn" aria-label="Tutup menu">
+            <i class="fas fa-times"></i>
           </button>
         </div>
 
-        <a href="#" id="nsfw-toggle-btn" style="color: #ff4d4d; border: 1px solid rgba(255, 77, 77, 0.4);"><i class="fas fa-eye-slash"></i> Sensor 18+ (ON)</a>
+        <div class="nav-menu-eyebrow">Jelajah & Kategori</div>
 
-        <a href="/local-player" class="{{ request()->is('local-player') ? 'active' : '' }}" style="color:#ffa200; border:1px solid rgba(255,162,0,0.4); background:rgba(255,162,0,0.1);">
-          <i class="fas fa-folder-plus"></i> Pemutar Lokal HP
+        <a href="{{ url('/') }}" class="nav-menu-item mobile-hide-drawer-item {{ request()->is('/') && !request('local_only') && empty($selectedSeason) && !request('browse_all') ? 'active' : '' }}">
+          <i class="fas fa-house" style="margin-right:10px;"></i> Beranda
         </a>
-        <a href="#" id="server-setting-btn" style="color: #28a745;"><i class="fas fa-server"></i> Server Rumah</a>
+        <a href="#" id="genre-popup-btn" class="nav-menu-item">
+          <i class="fas fa-tags" style="margin-right:10px;"></i> Kategori Genre Anime
+        </a>
 
-        <a href="{{ url('/') }}?local_only=1" class="{{ request('local_only') ? 'active' : '' }}" id="local-hdd-nav-item" style="display: none;"><i class="fas fa-folder-open"></i> Koleksi Lokal</a>
+        <div class="nav-menu-eyebrow mobile-hide-drawer-item">Koleksi Saya</div>
+
+        <a href="#" id="mylist-btn" class="nav-menu-item mobile-hide-drawer-item" style="color:#ffa200;">
+          <i class="fas fa-bookmark" style="color:#ffa200; margin-right:10px;"></i> My List (<span id="mylist-count">0</span>)
+        </a>
+
+        <div class="nav-menu-eyebrow mobile-hide-drawer-item">Pemutar & Akses</div>
+
+        <a href="#" id="drawer-local-player-btn" class="nav-menu-item mobile-hide-drawer-item" style="color:#ffa200;">
+          <i class="fas fa-folder-plus" style="color:#ffa200; margin-right:10px;"></i> Pemutar Media HP
+        </a>
+
+        <div class="nav-menu-eyebrow">Pengaturan & Fitur</div>
+
+        <a href="#" id="audio-toggle-btn" class="nav-menu-item" style="color:#ffa200;">
+          <i class="fas fa-volume-up" style="color:#ffa200; margin-right:10px;"></i> Suara Trailer (<span id="audio-state-label">ON</span>)
+        </a>
+        <a href="#" id="nsfw-toggle-btn" class="nav-menu-item" style="color:#ff4d4d;">
+          <i class="fas fa-eye-slash" style="color:#ff4d4d; margin-right:10px;"></i> Sensor 18+ (<span id="nsfw-state-label">ON</span>)
+        </a>
+
+        <div class="nav-menu-eyebrow">Informasi Web</div>
+
+        <a href="{{ route('about') }}" class="nav-menu-item {{ request()->routeIs('about') ? 'active' : '' }}">
+          <i class="fas fa-circle-info" style="margin-right:10px;"></i> Tentang Kami
+        </a>
+
       </div>
     </nav>
 
     <!-- FULL WIDTH HERO BANNER -->
-    @if(!empty($bannerList) && empty($search) && !request('local_only'))
+    @if(!empty($bannerList) && empty($search) && !request('local_only') && !request('browse_all'))
     <div class="hero-slider-fullwidth">
       @foreach($bannerList as $idx => $slide)
         <div class="hero-slide-item {{ $idx === 0 ? 'active' : '' }}" style="background-image: url('{{ $slide['banner'] }}');">
@@ -467,12 +655,13 @@
     @endif
 
     <main>
-      <div class="container" style="margin-top: {{ empty($bannerList) || !empty($search) || request('local_only') ? '80px' : '0px' }};">
+      <div class="container" style="margin-top: {{ empty($bannerList) || !empty($search) || request('local_only') || request('browse_all') ? '80px' : '0px' }};">
         @php
           $currentYear = date('Y');
+          $isFullCatalogMode = request('browse_all') || !empty($search) || !empty($selectedGenre) || !empty($selectedSeason) || request('local_only');
         @endphp
 
-        <!-- TAB DOKUMENTASI MUSIM -->
+        <!-- TAB DOKUMENTASI MUSIM (Horizontal Scroll di HP) -->
         @if(!request('local_only') && empty($search))
         <div class="season-nav">
           <a href="{{ url('/') }}" class="season-tab {{ empty($selectedSeason) && !request('browse_all') ? 'active' : '' }}">
@@ -505,8 +694,157 @@
 
         <div id="content">
           <section class="nama">
-            <!-- PAGINASI ATAS -->
-            <div class="pagination-container" style="display: flex; justify-content: center; gap: 12px; margin: 20px 0;">
+
+            @if(!$isFullCatalogMode)
+              <!-- TAMPILAN BERANDA UTAMA -->
+
+              <!-- SEKSI 1: ANIME POPULER MINGGU INI -->
+              <div class="section-header">
+                <h2><i class="fas fa-fire"></i> Populer Minggu Ini</h2>
+                <a href="{{ url('/') }}?browse_all=1" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
+              </div>
+              <div class="anime-list">
+                @foreach($popularList ?? [] as $anime)
+                  @php
+                    $isAdultAnime = $anime['is_adult'] ?? false;
+                    $trailerId    = $anime['trailer_id'] ?? null;
+                    $genresStr    = implode(', ', array_slice($anime['genres'] ?? [], 0, 2));
+                    $synopsisStr  = Str::limit($anime['synopsis'] ?? '', 100);
+                    $airingInfo   = $anime['next_airing_episode'] ?? null;
+                  @endphp
+                  <div class="anime-item {{ $isAdultAnime ? 'is-adult-item' : '' }}" data-slug="{{ $anime['slug'] }}" data-title="{{ $anime['title'] }}" data-image="{{ $anime['image'] }}" data-score="{{ $anime['score'] }}" data-genres="{{ $genresStr }}" data-synopsis="{{ $synopsisStr }}" data-trailer="{{ $trailerId }}">
+                    <button type="button" class="btn-bookmark" onclick="toggleBookmark('{{ $anime['slug'] }}', '{{ addslashes($anime['title']) }}', '{{ $anime['image'] }}')"><i class="fas fa-bookmark"></i></button>
+                    <a href="/anime/{{ $anime['slug'] }}" class="anime-image-link" onclick="return handleAnimeClick(event, '{{ $anime['slug'] }}', {{ $isAdultAnime ? 'true' : 'false' }});">
+                      <img src="{{ $anime['image'] }}" alt="{{ $anime['title'] }}" onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21710-C31TspuRylC1.png';">
+                      @if(!empty($airingInfo)) <div class="airing-schedule-tag"><i class="fas fa-clock"></i> Eps {{ $airingInfo['episode'] }} Rilis: {{ $airingInfo['time'] }}</div> @endif
+                      @if($isAdultAnime) <div class="nsfw-overlay-badge"><i class="fas fa-exclamation-triangle"></i><span>18+ Dewasa</span></div> @endif
+                    </a>
+                    <div class="anime-details">
+                      <h3 class="anime-title"><a href="/anime/{{ $anime['slug'] }}">{{ $anime['title'] }}</a></h3>
+                      <div class="anime-meta-info"><p><i class="fas fa-play"></i> @if($anime['has_local_video']) <span style="color: #28a745; font-weight: bold;"> Tersedia ({{ $anime['total_episodes'] }} Eps)</span> @else <span style="color: #888;"> Katalog Luar</span> @endif</p></div>
+                    </div>
+                  </div>
+                @endforeach
+              </div>
+
+              <!-- SEKSI 2: TERSEDIA DITONTON DI SERVER (ANIME DARI HDD UTAMA LU) -->
+              <div class="section-header" style="margin-top: 35px;">
+                <h2><i class="fas fa-play-circle" style="color:#28a745;"></i> Tersedia Ditonton di Server</h2>
+                <a href="{{ url('/') }}?browse_all=1" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
+              </div>
+              <div class="anime-list">
+                @forelse($localServerList ?? [] as $anime)
+                  @php
+                    $isAdultAnime = $anime['is_adult'] ?? false;
+                    $trailerId    = $anime['trailer_id'] ?? null;
+                    $genresStr    = implode(', ', array_slice($anime['genres'] ?? [], 0, 2));
+                    $synopsisStr  = Str::limit($anime['synopsis'] ?? '', 100);
+                  @endphp
+                  <div class="anime-item {{ $isAdultAnime ? 'is-adult-item' : '' }}" data-slug="{{ $anime['slug'] }}" data-title="{{ $anime['title'] }}" data-image="{{ $anime['image'] }}" data-score="{{ $anime['score'] }}" data-genres="{{ $genresStr }}" data-synopsis="{{ $synopsisStr }}" data-trailer="{{ $trailerId }}">
+                    <button type="button" class="btn-bookmark" onclick="toggleBookmark('{{ $anime['slug'] }}', '{{ addslashes($anime['title']) }}', '{{ $anime['image'] }}')"><i class="fas fa-bookmark"></i></button>
+                    <a href="/anime/{{ $anime['slug'] }}" class="anime-image-link" onclick="return handleAnimeClick(event, '{{ $anime['slug'] }}', {{ $isAdultAnime ? 'true' : 'false' }});">
+                      <img src="{{ $anime['image'] }}" alt="{{ $anime['title'] }}" onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21710-C31TspuRylC1.png';">
+                    </a>
+                    <div class="anime-details">
+                      <h3 class="anime-title"><a href="/anime/{{ $anime['slug'] }}">{{ $anime['title'] }}</a></h3>
+                      <div class="anime-meta-info"><p><i class="fas fa-play"></i> <span style="color: #28a745; font-weight: bold;"> Tersedia ({{ $anime['total_episodes'] }} Eps)</span></p></div>
+                    </div>
+                  </div>
+                @empty
+                  <p style="color:#888; grid-column:1/-1; text-align:center; padding:15px;">Belum ada koleksi video anime di folder server HDD.</p>
+                @endforelse
+              </div>
+
+              <!-- SEKSI 3: UPDATE RILIS TERBARU -->
+              <div class="section-header" style="margin-top: 35px;">
+                <h2><i class="fas fa-clock"></i> Update Rilis Terbaru</h2>
+                <a href="{{ url('/') }}?browse_all=1" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
+              </div>
+              <div class="anime-list">
+                @foreach($latestList ?? [] as $anime)
+                  @php
+                    $isAdultAnime = $anime['is_adult'] ?? false;
+                    $trailerId    = $anime['trailer_id'] ?? null;
+                    $genresStr    = implode(', ', array_slice($anime['genres'] ?? [], 0, 2));
+                    $synopsisStr  = Str::limit($anime['synopsis'] ?? '', 100);
+                    $airingInfo   = $anime['next_airing_episode'] ?? null;
+                  @endphp
+                  <div class="anime-item {{ $isAdultAnime ? 'is-adult-item' : '' }}" data-slug="{{ $anime['slug'] }}" data-title="{{ $anime['title'] }}" data-image="{{ $anime['image'] }}" data-score="{{ $anime['score'] }}" data-genres="{{ $genresStr }}" data-synopsis="{{ $synopsisStr }}" data-trailer="{{ $trailerId }}">
+                    <button type="button" class="btn-bookmark" onclick="toggleBookmark('{{ $anime['slug'] }}', '{{ addslashes($anime['title']) }}', '{{ $anime['image'] }}')"><i class="fas fa-bookmark"></i></button>
+                    <a href="/anime/{{ $anime['slug'] }}" class="anime-image-link" onclick="return handleAnimeClick(event, '{{ $anime['slug'] }}', {{ $isAdultAnime ? 'true' : 'false' }});">
+                      <img src="{{ $anime['image'] }}" alt="{{ $anime['title'] }}" onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21710-C31TspuRylC1.png';">
+                      @if(!empty($airingInfo)) <div class="airing-schedule-tag"><i class="fas fa-clock"></i> Eps {{ $airingInfo['episode'] }} Rilis: {{ $airingInfo['time'] }}</div> @endif
+                      @if($isAdultAnime) <div class="nsfw-overlay-badge"><i class="fas fa-exclamation-triangle"></i><span>18+ Dewasa</span></div> @endif
+                    </a>
+                    <div class="anime-details">
+                      <h3 class="anime-title"><a href="/anime/{{ $anime['slug'] }}">{{ $anime['title'] }}</a></h3>
+                      <div class="anime-meta-info"><p><i class="fas fa-play"></i> @if($anime['has_local_video']) <span style="color: #28a745; font-weight: bold;"> Tersedia ({{ $anime['total_episodes'] }} Eps)</span> @else <span style="color: #888;"> Katalog Luar</span> @endif</p></div>
+                    </div>
+                  </div>
+                @endforeach
+              </div>
+
+            @else
+              <!-- TAMPILAN FULL CATALOG -->
+              <div class="section-header">
+                <h2>
+                  <i class="fas fa-layer-group"></i>
+                  @if(request('local_only'))
+                    Koleksi Anime Lokal Server HDD
+                  @elseif(request('browse_all'))
+                    Browse All (42 Anime per Halaman)
+                  @elseif(!empty($selectedSeason))
+                    Anime Musim {{ $selectedSeason }} {{ $selectedYear }}
+                  @elseif(!empty($selectedGenre))
+                    Genre: {{ $selectedGenre }}
+                  @elseif(!empty($search))
+                    Hasil Pencarian: "{{ $search }}"
+                  @endif
+                </h2>
+
+                <div class="view-switcher">
+                  <button type="button" class="view-btn active" id="btn-grid-view">
+                    <i class="fas fa-th-large"></i> Grid
+                  </button>
+                  <button type="button" class="view-btn" id="btn-list-view">
+                    <i class="fas fa-list"></i> List
+                  </button>
+                </div>
+              </div>
+
+              <div id="anime-list-container" class="anime-list">
+                @forelse($animeList as $anime)
+                  @php
+                    $isAdultAnime = $anime['is_adult'] ?? false;
+                    $trailerId    = $anime['trailer_id'] ?? null;
+                    $genresStr    = implode(', ', array_slice($anime['genres'] ?? [], 0, 2));
+                    $synopsisStr  = Str::limit($anime['synopsis'] ?? '', 100);
+                    $airingInfo   = $anime['next_airing_episode'] ?? null;
+                  @endphp
+                  <div class="anime-item {{ $isAdultAnime ? 'is-adult-item' : '' }}" data-slug="{{ $anime['slug'] }}" data-title="{{ $anime['title'] }}" data-image="{{ $anime['image'] }}" data-score="{{ $anime['score'] }}" data-genres="{{ $genresStr }}" data-synopsis="{{ $synopsisStr }}" data-trailer="{{ $trailerId }}">
+                    <button type="button" class="btn-bookmark" onclick="toggleBookmark('{{ $anime['slug'] }}', '{{ addslashes($anime['title']) }}', '{{ $anime['image'] }}')"><i class="fas fa-bookmark"></i></button>
+                    <a href="/anime/{{ $anime['slug'] }}" class="anime-image-link" onclick="return handleAnimeClick(event, '{{ $anime['slug'] }}', {{ $isAdultAnime ? 'true' : 'false' }});">
+                      <img src="{{ $anime['image'] }}" alt="{{ $anime['title'] }}" onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21710-C31TspuRylC1.png';">
+                      @if(!empty($airingInfo)) <div class="airing-schedule-tag"><i class="fas fa-clock"></i> Eps {{ $airingInfo['episode'] }} Rilis: {{ $airingInfo['time'] }}</div> @endif
+                      @if($isAdultAnime) <div class="nsfw-overlay-badge"><i class="fas fa-exclamation-triangle"></i><span>18+ Dewasa</span></div> @endif
+                    </a>
+                    <div class="anime-details">
+                      <h3 class="anime-title"><a href="/anime/{{ $anime['slug'] }}">{{ $anime['title'] }}</a></h3>
+                      <div class="anime-meta-info"><p><i class="fas fa-play"></i> @if($anime['has_local_video']) <span style="color: #28a745; font-weight: bold;"> Tersedia ({{ $anime['total_episodes'] }} Eps)</span> @else <span style="color: #888;"> Katalog Luar</span> @endif</p></div>
+                    </div>
+                  </div>
+                @empty
+                  <div style="text-align: center; color: #ccc; margin: 50px 0; grid-column: 1 / -1;">
+                    <h3>Data anime tidak ditemukan.</h3>
+                    <p><a href="{{ url('/') }}" style="color: #ffa200;">← Kembali ke Katalog Utama</a></p>
+                  </div>
+                @endforelse
+              </div>
+
+            @endif
+
+            <!-- PAGINASI DITARUH DI PALING BAWAH -->
+            <div class="pagination-container">
               @php
                 $queryExtra = (!empty($search) ? '&search='.urlencode($search) : '') . (!empty($selectedGenre) ? '&genre='.urlencode($selectedGenre) : '') . (!empty($selectedSeason) ? '&season='.urlencode($selectedSeason).'&year='.$selectedYear : '') . (request('browse_all') ? '&browse_all=1' : '') . (request('local_only') ? '&local_only=1' : '');
               @endphp
@@ -522,114 +860,9 @@
               @endif
             </div>
 
-            <div class="section-header">
-              <h2>
-                <i class="fas fa-layer-group"></i>
-                @if(request('local_only'))
-                  Koleksi Anime Lokal Server
-                @elseif(request('browse_all'))
-                  Browse All (Semua Rilis Finished & Ongoing)
-                @elseif(!empty($selectedSeason))
-                  Anime Musim {{ $selectedSeason }} {{ $selectedYear }}
-                @elseif(!empty($selectedGenre))
-                  Genre: {{ $selectedGenre }}
-                @elseif(!empty($search))
-                  Hasil Pencarian: "{{ $search }}"
-                @else
-                  Katalog Anime Populer
-                @endif
-              </h2>
-              <div class="view-switcher">
-                <button type="button" class="view-btn active" id="btn-grid-view">
-                  <i class="fas fa-th-large"></i> Grid Mode
-                </button>
-                <button type="button" class="view-btn" id="btn-list-view">
-                  <i class="fas fa-list"></i> List Info
-                </button>
-              </div>
-            </div>
-
-            <!-- ANIME LIST CONTAINER -->
-            <div id="anime-list-container" class="anime-list">
-              @forelse($animeList as $i => $anime)
-                @php
-                  $isAdultAnime = $anime['is_adult'] ?? false;
-                  $trailerId    = $anime['trailer_id'] ?? null;
-                  $genresStr    = implode(', ', array_slice($anime['genres'] ?? [], 0, 2));
-                  $synopsisStr  = Str::limit($anime['synopsis'] ?? '', 100);
-                @endphp
-                <div class="anime-item {{ $isAdultAnime ? 'is-adult-item' : '' }}"
-                     data-slug="{{ $anime['slug'] }}"
-                     data-title="{{ $anime['title'] }}"
-                     data-image="{{ $anime['image'] }}"
-                     data-score="{{ $anime['score'] }}"
-                     data-genres="{{ $genresStr }}"
-                     data-synopsis="{{ $synopsisStr }}"
-                     data-trailer="{{ $trailerId }}">
-
-                  <button type="button" class="btn-bookmark" onclick="toggleBookmark('{{ $anime['slug'] }}', '{{ addslashes($anime['title']) }}', '{{ $anime['image'] }}')">
-                    <i class="fas fa-bookmark"></i>
-                  </button>
-
-                  <a href="/anime/{{ $anime['slug'] }}" class="anime-image-link" onclick="return handleAnimeClick(event, '{{ $anime['slug'] }}', {{ $isAdultAnime ? 'true' : 'false' }});">
-                    <img src="{{ $anime['image'] }}" alt="{{ $anime['title'] }}" onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21710-C31TspuRylC1.png';">
-
-                    @if($isAdultAnime)
-                      <div class="nsfw-overlay-badge">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        <span>18+ Konten Dewasa</span>
-                      </div>
-                    @endif
-                  </a>
-
-                  <div class="anime-details">
-                    <h3 class="anime-title">
-                      <a href="/anime/{{ $anime['slug'] }}" onclick="return handleAnimeClick(event, '{{ $anime['slug'] }}', {{ $isAdultAnime ? 'true' : 'false' }});">{{ $anime['title'] }}</a>
-                    </h3>
-
-                    <div class="anime-meta-info">
-                      <p>
-                        <i class="fas fa-play"></i>
-                        @if($anime['has_local_video'])
-                          <span style="color: #28a745; font-weight: bold;"> Tersedia ({{ $anime['total_episodes'] }} Eps)</span>
-                        @else
-                          <span style="color: #888;"> Katalog Luar</span>
-                        @endif
-                      </p>
-                    </div>
-
-                    <div class="list-extra-content">
-                      <div class="list-genres-row">
-                        @if(isset($anime['score']) && $anime['score'] !== 'Lokal')
-                          <span class="badge-score-pill"><i class="fas fa-star"></i> {{ $anime['score'] }}</span>
-                        @else
-                          <span class="badge-score-pill"><i class="fas fa-folder"></i> Penyimpanan Lokal</span>
-                        @endif
-
-                        @foreach($anime['genres'] ?? [] as $g)
-                          <span class="genre-chip-mini">{{ $g }}</span>
-                        @endforeach
-                      </div>
-
-                      <p class="list-synopsis">
-                        {{ !empty($anime['synopsis']) ? Str::limit($anime['synopsis'], 140, '...') : 'Silakan klik tombol detail untuk membaca ringkasan sinopsis anime ini.' }}
-                      </p>
-                    </div>
-                  </div>
-
-                  <a href="/anime/{{ $anime['slug'] }}" class="btn-detail-link" onclick="return handleAnimeClick(event, '{{ $anime['slug'] }}', {{ $isAdultAnime ? 'true' : 'false' }});">Lihat Detail →</a>
-                </div>
-              @empty
-                <div style="text-align: center; color: #ccc; margin: 50px 0; grid-column: 1 / -1;">
-                  <h3>Data anime tidak ditemukan.</h3>
-                  <p><a href="{{ url('/') }}" style="color: #ffa200;">← Kembali ke Katalog Utama</a></p>
-                </div>
-              @endforelse
-            </div>
-
             <!-- ELEMEN ANIMASI COUNTDOWN TIMER DI KURSOR -->
             <div id="cursor-countdown-badge">
-              <i class="fas fa-spinner fa-spin"></i> Preview <span id="countdown-number">3</span>s
+              <i class="fas fa-spinner fa-spin"></i> Preview <span id="countdown-number">1</span>s
             </div>
 
             <!-- SINGLE GLOBAL FLOATING TOOLTIP -->
@@ -651,9 +884,26 @@
       </div>
     </main>
 
+    <!-- BOTTOM NAVIGATION BAR (3 TAB RINGKAS UNTUK MOBILE) -->
+    <div class="mobile-bottom-nav">
+      <a href="{{ url('/') }}" class="{{ request()->is('/') && !request('local_only') ? 'active' : '' }}">
+        <i class="fas fa-house"></i>
+        <span>Beranda</span>
+      </a>
+      <a href="#" id="mobile-bottom-mylist-btn">
+        <i class="fas fa-bookmark"></i>
+        <span>My List</span>
+      </a>
+      <a href="#" id="mobile-bottom-localplayer-btn">
+        <i class="fas fa-folder-plus"></i>
+        <span>Pemutar HP</span>
+      </a>
+    </div>
+
     <!-- POPUP WARNING AGE RESTRICTION -->
     <div id="age-warning-popup" class="popup-modal">
       <div class="popup-modal-content" style="max-width: 480px; text-align: center;">
+        <span class="sheet-drag-handle"></span>
         <button type="button" class="popup-modal-close" id="age-popup-close">&times;</button>
         <i class="fas fa-exclamation-triangle" style="font-size: 50px; color: #ff4d4d; margin-bottom: 15px;"></i>
         <h3 style="color:#ff4d4d; margin-bottom: 12px; font-family:'Play'; font-size:22px;">Peringatan Batasan Usia (18+)</h3>
@@ -672,36 +922,10 @@
       </div>
     </div>
 
-    <!-- POPUP PENGATURAN SERVER HDD RUMAH -->
-    <div id="server-popup-container" class="popup-modal">
-      <div class="popup-modal-content" style="max-width: 500px;">
-        <button type="button" class="popup-modal-close" id="server-popup-close">&times;</button>
-        <h3 style="color:#ffa200; margin-bottom: 15px; font-family:'Play'; font-size:20px; text-align:center;">
-          <i class="fas fa-network-wired"></i> Pengaturan Server HDD Rumah
-        </h3>
-        <p style="font-size:13px; color:#aaa; line-height:1.5; margin-bottom:15px; text-align:center;">
-          Aktifkan mode ini jika kamu berada di rumah dan ingin streaming koleksi video anime dari HDD PC/Laptop utama kamu.
-        </p>
-
-        <div style="margin-bottom: 15px;">
-          <label style="display: block; font-size: 13px; color: #ddd; font-weight: bold; margin-bottom: 6px;">IP Server / PC Rumah:</label>
-          <input type="text" id="server-ip-input" placeholder="Contoh: 192.168.1.3:8000" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ffa200; background: #222; color: #fff; font-size: 14px;" />
-        </div>
-
-        <div style="display: flex; gap: 10px; justify-content: center;">
-          <button type="button" id="btn-save-server" style="background: #28a745; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer;">
-            <i class="fas fa-plug"></i> Hubungkan Server
-          </button>
-          <button type="button" id="btn-disconnect-server" style="background: #ff4d4d; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer;">
-            <i class="fas fa-power-off"></i> Mode HP Tamu (Off)
-          </button>
-        </div>
-      </div>
-    </div>
-
     <!-- POPUP FILTER GENRE -->
     <div id="genre-popup-container" class="popup-modal">
       <div class="popup-modal-content">
+        <span class="sheet-drag-handle"></span>
         <button type="button" class="popup-modal-close" id="genre-popup-close">&times;</button>
         <h3 style="color:#ffa200; margin-bottom: 15px; font-family:'Play'; font-size:20px; text-align:center;"><i class="fas fa-tags"></i> Kategori Genre Anime</h3>
         <div class="genre-list">
@@ -718,15 +942,33 @@
       </div>
     </div>
 
-    <!-- POPUP MY LIST -->
+    <!-- NATIVE BOTTOM SHEET MY LIST (SWIPEABLE MODAL) -->
     <div id="mylist-popup-container" class="popup-modal">
       <div class="popup-modal-content">
+        <span class="sheet-drag-handle"></span>
         <button type="button" class="popup-modal-close" id="mylist-popup-close">&times;</button>
         <h3 style="color:#ffa200; margin-bottom: 20px; font-family:'Play'; font-size:20px; text-align:center;">
-          <i class="fas fa-bookmark"></i> Daftar Anime Favorit Saya (My List)
+          <i class="fas fa-bookmark"></i> Daftar Anime Favorit (My List)
         </h3>
         <div id="mylist-items-wrapper" class="anime-list" style="grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));">
         </div>
+      </div>
+    </div>
+
+    <!-- NATIVE BOTTOM SHEET PEMUTAR MEDIA LOKAL HP -->
+    <div id="localplayer-popup-container" class="popup-modal">
+      <div class="popup-modal-content" style="text-align: center;">
+        <span class="sheet-drag-handle"></span>
+        <button type="button" class="popup-modal-close" id="localplayer-popup-close">&times;</button>
+        <h3 style="color:#ffa200; margin-bottom: 15px; font-family:'Play'; font-size:20px;">
+          <i class="fas fa-folder-plus"></i> Pemutar Media Lokal HP
+        </h3>
+        <p style="color:#ccc; font-size:13px; line-height:1.5; margin-bottom:20px;">
+          Akses langsung berkas video anime yang tersimpan di memori HP-mu tanpa makan kuota internet!
+        </p>
+        <a href="/local-player" style="background:#ffa200; color:#121212; padding:12px 24px; border-radius:10px; font-weight:bold; text-decoration:none; display:inline-block; font-size:14px; box-shadow:0 4px 15px rgba(255,162,0,0.3);">
+          <i class="fas fa-play"></i> Buka Pemutar Lokal
+        </a>
       </div>
     </div>
 
@@ -758,9 +1000,40 @@
     <script>
         let pendingAdultSlug = null;
         let countdownInterval = null;
-        let currentCountdownVal = 3;
+        let currentCountdownVal = 1;
+        let isAudioEnabled = true;
 
-        // Auto-Check Badge Hijau di Katalog berdasarkan data IndexedDB
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg';
+            toast.innerHTML = `<i class="fas fa-info-circle" style="color:#ffa200"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.4s ease';
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+
+        function playCursorBeep() {
+            if (!isAudioEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, ctx.currentTime);
+                gain.gain.setValueAtTime(0.03, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.1);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.1);
+            } catch(e) {}
+        }
+
         document.addEventListener('DOMContentLoaded', async function() {
             if (typeof localforage === 'undefined') return;
             try {
@@ -787,7 +1060,6 @@
             } catch(e) {}
         });
 
-        // REGISTRASI SERVICE WORKER UNTUK OFFLINE PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js')
@@ -796,13 +1068,12 @@
             });
         }
 
-        // SCRIPT NOTICE TEXT ROTATE AUTOMATIS (10 DETIK)
         const noticeMessages = [
             `<i class="fas fa-info-circle" style="color:#ffa200;"></i> <strong>Informasi Sistem:</strong> Klik ikon bookmark <i class="fas fa-bookmark" style="color:#ffa200"></i> pada poster anime untuk menyimpannya ke daftar tontonan favorit kamu (My List).`,
-            `<i class="fas fa-search" style="color:#ffa200;"></i> <strong>Pencarian Praktis:</strong> Tekan ikon <i class="fas fa-search" style="color:#ffa200"></i> di navbar untuk mencari judul anime kesukaanmu secara instan!`,
+            `<i class="fas fa-search" style="color:#ffa200;"></i> <strong>Pencarian Praktis:</strong> Tekan ikon <i class="fas fa-search" style="color:#ffa200;"></i> di navbar untuk mencari judul anime kesukaanmu secara instan!`,
             `<i class="fas fa-folder-plus" style="color:#ffa200;"></i> <strong>Pemutar Lokal:</strong> Akses menu <strong style="color:#ffa200;"><i class="fas fa-folder-plus"></i> Pemutar Lokal HP</strong> di navbar untuk memutar langsung koleksi video anime di HP-mu.`,
-            `<i class="fas fa-server" style="color:#28a745;"></i> <strong>Server Rumah:</strong> Klik <strong style="color:#28a745;"><i class="fas fa-server"></i> Server Rumah</strong> di navbar untuk menghubungkan HP kamu ke koleksi HDD PC/Laptop di rumah.`,
-            `<i class="fas fa-play-circle" style="color:#ffa200;"></i> <strong>Fitur Keren:</strong> Tunjuk kursor kamu ke poster anime, tunggu <strong>3 detik countdown</strong> di kursor untuk memutar Trailer!`,
+            `<i class="fas fa-play-circle" style="color:#28a745;"></i> <strong>Koleksi Server:</strong> Lihat seksi "Tersedia Ditonton di Server" untuk memutar langsung anime yang tersimpan di server HDD.`,
+            `<i class="fas fa-play-circle" style="color:#ffa200;"></i> <strong>Fitur Keren:</strong> Tunjuk kursor kamu ke poster anime, tunggu <strong>1 detik countdown</strong> di kursor untuk memutar Trailer!`,
             `<i class="fas fa-shield-alt" style="color:#ff4d4d;"></i> <strong>Kontrol Usia:</strong> Gunakan toggle <strong style="color:#ff4d4d;">Sensor 18+</strong> di navbar jika ingin mengaktifkan atau mematikan filter blur konten dewasa.`
         ];
 
@@ -824,7 +1095,6 @@
             }, 10000);
         }
 
-        // SCRIPT CURSOR FLOATING TOOLTIP + COUNTDOWN BADGE ANIMATION (3..2..1)
         function initHoverTrailerPreview() {
             if (window.innerWidth <= 768) return;
 
@@ -867,6 +1137,7 @@
                 item.addEventListener('mouseenter', (e) => {
                     if (item.classList.contains('local-hp-card')) return;
 
+                    playCursorBeep();
                     updatePositions(e);
 
                     const slug      = item.getAttribute('data-slug');
@@ -878,7 +1149,7 @@
                     let trailerId   = item.getAttribute('data-trailer');
 
                     clearInterval(countdownInterval);
-                    currentCountdownVal = 3;
+                    currentCountdownVal = 1;
                     countdownNumEl.innerText = currentCountdownVal;
                     countdownBadge.classList.add('show');
 
@@ -898,18 +1169,24 @@
 
                             globalCard.classList.add('show');
 
+                            let soundParam = isAudioEnabled ? 'autoplay=1&mute=0' : 'autoplay=1&mute=1';
+
                             if ((!trailerId || trailerId === 'null') && title) {
-                                const searchQuery = encodeURIComponent(title + " official trailer");
+    const searchQuery = encodeURIComponent(title + " official trailer");
+    videoBox.innerHTML = `
+        <iframe src="https://www.youtube-nocookie.com/embed?listType=search&list=${searchQuery}&${soundParam}&controls=0&modestbranding=1"
+                allow="autoplay; encrypted-media"
+                title="Trailer Search"></iframe>
+    `;
+}
+ else if (trailerId && trailerId !== 'null') {
                                 videoBox.innerHTML = `
-                                    <iframe src="https://www.youtube-nocookie.com/embed?listType=search&list=${searchQuery}&autoplay=1&mute=1&controls=0&modestbranding=1"
-                                            allow="autoplay; encrypted-media"
-                                            title="Trailer Search"></iframe>
-                                `;
-                            } else if (trailerId && trailerId !== 'null') {
-                                videoBox.innerHTML = `
-                                    <iframe src="https://www.youtube-nocookie.com/embed/${trailerId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${trailerId}&modestbranding=1"
-                                            allow="autoplay; encrypted-media"
-                                            title="Trailer"></iframe>
+<iframe 
+    src="https://www.youtube-nocookie.com/embed/{{ $trailerId }}?autoplay=0&rel=0&enablejsapi=1" 
+    title="Trailer Video" 
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+    allowfullscreen>
+</iframe>
                                 `;
                             } else {
                                 videoBox.innerHTML = `
@@ -937,16 +1214,17 @@
         function updateNsfwStateUI() {
             let nsfwEnabled = localStorage.getItem('nsfwEnabled') === 'true';
             let btn = document.getElementById('nsfw-toggle-btn');
+            let label = document.getElementById('nsfw-state-label');
 
             if (btn) {
                 if (nsfwEnabled) {
-                    btn.innerHTML = `<i class="fas fa-eye"></i> Sensor 18+ (OFF)`;
+                    btn.querySelector('i').className = 'fas fa-eye';
                     btn.style.color = '#28a745';
-                    btn.style.borderColor = 'rgba(40,167,69,0.4)';
+                    if (label) label.innerText = 'OFF';
                 } else {
-                    btn.innerHTML = `<i class="fas fa-eye-slash"></i> Sensor 18+ (ON)`;
+                    btn.querySelector('i').className = 'fas fa-eye-slash';
                     btn.style.color = '#ff4d4d';
-                    btn.style.borderColor = 'rgba(255,77,77,0.4)';
+                    if (label) label.innerText = 'ON';
                 }
             }
 
@@ -975,7 +1253,6 @@
             return true;
         }
 
-        // CAROUSEL BANNER LOGIC
         let currentSlide = 0;
         const slides = document.querySelectorAll('.hero-slide-item');
         const dots = document.querySelectorAll('.dot-item');
@@ -1006,38 +1283,27 @@
             slideInterval = setInterval(nextSlide, 5000);
         }
 
-        function checkServerConnection() {
-            let serverIp = localStorage.getItem('homeServerIp');
-            let localNav = document.getElementById('local-hdd-nav-item');
-            let serverBtn = document.getElementById('server-setting-btn');
-
-            if (serverIp) {
-                if (localNav) localNav.style.display = 'inline-block';
-                if (serverBtn) serverBtn.innerHTML = `<i class="fas fa-wifi" style="color:#28a745;"></i> Terhubung (${serverIp})`;
-            } else {
-                if (localNav) localNav.style.display = 'none';
-                if (serverBtn) serverBtn.innerHTML = `<i class="fas fa-server"></i> Server Rumah`;
-            }
-        }
-
         function getMyList() {
             return JSON.parse(localStorage.getItem('myAnimeList') || '[]');
         }
 
-        function saveMyList(list) {
+        function saveMyList(list, actionText) {
             localStorage.setItem('myAnimeList', JSON.stringify(list));
             updateMyListUI();
+            if (actionText) showToast(actionText);
         }
 
         function toggleBookmark(slug, title, image) {
             let list = getMyList();
             let index = list.findIndex(item => item.slug === slug);
             if (index > -1) {
+                let removedItem = list[index];
                 list.splice(index, 1);
+                saveMyList(list, `Dihapus dari My List: <strong>${removedItem.title || title || 'Anime'}</strong>`);
             } else {
                 list.push({ slug, title, image });
+                saveMyList(list, `Ditambahkan ke My List: <strong>${title}</strong>`);
             }
-            saveMyList(list);
         }
 
         function updateMyListUI() {
@@ -1061,12 +1327,15 @@
                 } else {
                     wrapper.innerHTML = list.map(item => `
                         <div class="anime-item">
+                            <button type="button" class="btn-bookmark active" onclick="toggleBookmark('${item.slug}', '${addslashes(item.title)}', '${item.image}')">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
                             <a href="/anime/${item.slug}" class="anime-image-link">
                                 <img src="${item.image}">
                             </a>
                             <div class="anime-details">
                                 <h3 class="anime-title"><a href="/anime/${item.slug}">${item.title}</a></h3>
-                                <button onclick="toggleBookmark('${item.slug}', '', '')" style="background:#ff4d4d; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer; margin-top:5px;"><i class="fas fa-trash"></i> Hapus</button>
+                                <button onclick="toggleBookmark('${item.slug}', '', '')" style="background:#ff4d4d; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; margin-top:5px; width:100%;"><i class="fas fa-trash"></i> Unlist / Hapus</button>
                             </div>
                         </div>
                     `).join('');
@@ -1074,14 +1343,138 @@
             }
         }
 
+        function addslashes(str) {
+            return (str + '').replace(/[\\"']/g, '\\$&').replace(/\u0000/g, '\\0');
+        }
+
         document.addEventListener("DOMContentLoaded", () => {
             updateMyListUI();
-            checkServerConnection();
             updateNsfwStateUI();
             resetSlideTimer();
             initAutoRotateNotice();
 
             setTimeout(initHoverTrailerPreview, 300);
+
+            // LOGIKA HAMBURGER & DRAWER MOBILE
+            const hamburgerBtn   = document.getElementById('hamburger-btn');
+            const navLinksMenu   = document.getElementById('nav-links-menu');
+            const mobileCloseBtn = document.getElementById('mobile-menu-close-btn');
+
+            function openMobileMenu() {
+                navLinksMenu.classList.add('show');
+                hamburgerBtn.classList.add('active');
+                document.body.classList.add('no-scroll');
+            }
+            function closeMobileMenu() {
+                navLinksMenu.classList.remove('show');
+                hamburgerBtn.classList.remove('active');
+                document.body.classList.remove('no-scroll');
+            }
+
+            if (hamburgerBtn && navLinksMenu) {
+                hamburgerBtn.addEventListener('click', () => {
+                    if (navLinksMenu.classList.contains('show')) closeMobileMenu();
+                    else openMobileMenu();
+                });
+            }
+            mobileCloseBtn?.addEventListener('click', closeMobileMenu);
+
+            document.querySelectorAll('.nav-links a.nav-menu-item').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth <= 768) {
+                        setTimeout(closeMobileMenu, 150);
+                    }
+                });
+            });
+
+            // LOGIKA BOTTOM SHEET GESTURE / SWIPE CLOSE UNTUK MOBILE
+            document.querySelectorAll('.popup-modal').forEach(modal => {
+                let startY = 0;
+                let currentY = 0;
+                const content = modal.querySelector('.popup-modal-content');
+
+                if (content) {
+                    content.addEventListener('touchstart', (e) => {
+                        startY = e.touches[0].clientY;
+                    }, { passive: true });
+
+                    content.addEventListener('touchmove', (e) => {
+                        currentY = e.touches[0].clientY;
+                        let diff = currentY - startY;
+                        if (diff > 0 && content.scrollTop === 0) {
+                            content.style.transform = `translateY(${diff}px)`;
+                        }
+                    }, { passive: true });
+
+                    content.addEventListener('touchend', () => {
+                        let diff = currentY - startY;
+                        if (diff > 100 && content.scrollTop === 0) {
+                            modal.classList.remove('visible');
+                            document.body.classList.remove('no-scroll');
+                        }
+                        content.style.transform = '';
+                        startY = 0; currentY = 0;
+                    });
+                }
+            });
+
+            // BOTTOM NAV MOBILE EVENT HANDLERS
+            const mobileMylistBtn = document.getElementById('mobile-bottom-mylist-btn');
+            const mobileLocalPlayerBtn = document.getElementById('mobile-bottom-localplayer-btn');
+            const localPlayerPopup = document.getElementById('localplayer-popup-container');
+            const localPlayerClose = document.getElementById('localplayer-popup-close');
+
+            mobileMylistBtn?.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.getElementById('mylist-btn')?.click();
+            });
+
+            mobileLocalPlayerBtn?.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (window.innerWidth <= 768) {
+                    localPlayerPopup?.classList.add('visible');
+                    document.body.classList.add('no-scroll');
+                } else {
+                    window.location.href = '/local-player';
+                }
+            });
+
+            document.getElementById('drawer-local-player-btn')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                window.location.href = '/local-player';
+            });
+
+            localPlayerClose?.addEventListener('click', () => {
+                localPlayerPopup?.classList.remove('visible');
+                document.body.classList.remove('no-scroll');
+            });
+
+            localPlayerPopup?.addEventListener('click', (e) => {
+                if (e.target === localPlayerPopup) {
+                    localPlayerPopup.classList.remove('visible');
+                    document.body.classList.remove('no-scroll');
+                }
+            });
+
+            const audioBtn = document.getElementById('audio-toggle-btn');
+            if (audioBtn) {
+                audioBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    isAudioEnabled = !isAudioEnabled;
+                    const label = document.getElementById('audio-state-label');
+                    if (isAudioEnabled) {
+                        audioBtn.querySelector('i').className = 'fas fa-volume-up';
+                        audioBtn.style.color = '#ffa200';
+                        if (label) label.innerText = 'ON';
+                        showToast('Suara trailer & efek kursor: <strong>AKTIF</strong>');
+                    } else {
+                        audioBtn.querySelector('i').className = 'fas fa-volume-mute';
+                        audioBtn.style.color = '#888';
+                        if (label) label.innerText = 'OFF';
+                        showToast('Suara trailer & efek kursor: <strong>BISU</strong>');
+                    }
+                });
+            }
 
             const splashScreen = document.getElementById('splash-screen');
             if (splashScreen) {
@@ -1110,7 +1503,7 @@
                 });
 
                 document.addEventListener('click', (e) => {
-                    if (!searchWrapper.contains(e.target) && searchInput.value.trim() === '') {
+                    if (window.innerWidth > 768 && !searchWrapper.contains(e.target) && searchInput.value.trim() === '') {
                         searchWrapper.classList.remove('active');
                     }
                 });
@@ -1136,61 +1529,20 @@
                     localStorage.setItem('nsfwEnabled', 'true');
                     updateNsfwStateUI();
                     agePopup.classList.remove('visible');
+                    document.body.classList.remove('no-scroll');
                     if (pendingAdultSlug) {
                         window.location.href = '/anime/' + pendingAdultSlug;
                     }
                 });
                 btnDenyAge?.addEventListener('click', () => {
                     agePopup.classList.remove('visible');
+                    document.body.classList.remove('no-scroll');
                     pendingAdultSlug = null;
                 });
                 ageClose?.addEventListener('click', () => {
                     agePopup.classList.remove('visible');
+                    document.body.classList.remove('no-scroll');
                     pendingAdultSlug = null;
-                });
-            }
-
-            const hamburgerBtn = document.getElementById('hamburger-btn');
-            const navLinksMenu = document.getElementById('nav-links-menu');
-            if (hamburgerBtn && navLinksMenu) {
-                hamburgerBtn.addEventListener('click', () => {
-                    navLinksMenu.classList.toggle('show');
-                });
-            }
-
-            const serverBtn = document.getElementById('server-setting-btn');
-            const serverPopup = document.getElementById('server-popup-container');
-            const serverClose = document.getElementById('server-popup-close');
-            const btnSaveServer = document.getElementById('btn-save-server');
-            const btnDisconnectServer = document.getElementById('btn-disconnect-server');
-            const serverIpInput = document.getElementById('server-ip-input');
-
-            if (serverBtn && serverPopup) {
-                serverBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    serverIpInput.value = localStorage.getItem('homeServerIp') || '192.168.1.3:8000';
-                    serverPopup.classList.add('visible');
-                    navLinksMenu?.classList.remove('show');
-                });
-
-                serverClose?.addEventListener('click', () => serverPopup.classList.remove('visible'));
-
-                btnSaveServer?.addEventListener('click', () => {
-                    let ip = serverIpInput.value.trim();
-                    if (ip) {
-                        localStorage.setItem('homeServerIp', ip);
-                        alert('Server rumah terhubung: ' + ip);
-                        checkServerConnection();
-                        serverPopup.classList.remove('visible');
-                    }
-                });
-
-                btnDisconnectServer?.addEventListener('click', () => {
-                    localStorage.removeItem('homeServerIp');
-                    alert('Mode Tamu Aktif: Terputus dari HDD Server Rumah.');
-                    checkServerConnection();
-                    serverPopup.classList.remove('visible');
-                    window.location.href = "{{ url('/') }}";
                 });
             }
 
@@ -1211,11 +1563,18 @@
                 genreBtn.addEventListener('click', (e) => {
                     e.preventDefault();
                     genrePopup.classList.add('visible');
-                    navLinksMenu?.classList.remove('show');
+                    document.body.classList.add('no-scroll');
+                    if (window.innerWidth <= 768) closeMobileMenu();
                 });
-                genreClose?.addEventListener('click', () => genrePopup.classList.remove('visible'));
+                genreClose?.addEventListener('click', () => {
+                    genrePopup.classList.remove('visible');
+                    document.body.classList.remove('no-scroll');
+                });
                 genrePopup.addEventListener('click', (e) => {
-                    if (e.target === genrePopup) genrePopup.classList.remove('visible');
+                    if (e.target === genrePopup) {
+                        genrePopup.classList.remove('visible');
+                        document.body.classList.remove('no-scroll');
+                    }
                 });
             }
 
@@ -1227,11 +1586,18 @@
                     e.preventDefault();
                     updateMyListUI();
                     mylistPopup.classList.add('visible');
-                    navLinksMenu?.classList.remove('show');
+                    document.body.classList.add('no-scroll');
+                    if (window.innerWidth <= 768) closeMobileMenu();
                 });
-                mylistClose?.addEventListener('click', () => mylistPopup.classList.remove('visible'));
+                mylistClose?.addEventListener('click', () => {
+                    mylistPopup.classList.remove('visible');
+                    document.body.classList.remove('no-scroll');
+                });
                 mylistPopup.addEventListener('click', (e) => {
-                    if (e.target === mylistPopup) mylistPopup.classList.remove('visible');
+                    if (e.target === mylistPopup) {
+                        mylistPopup.classList.remove('visible');
+                        document.body.classList.remove('no-scroll');
+                    }
                 });
             }
 
@@ -1240,21 +1606,21 @@
             const animeContainer = document.getElementById('anime-list-container');
 
             const savedView = localStorage.getItem('animeViewMode');
-            if (savedView === 'list') {
+            if (savedView === 'list' && animeContainer) {
                 animeContainer.classList.add('list-mode');
-                btnList.classList.add('active');
-                btnGrid.classList.remove('active');
+                btnList?.classList.add('active');
+                btnGrid?.classList.remove('active');
             }
 
             btnGrid?.addEventListener('click', () => {
-                animeContainer.classList.remove('list-mode');
+                if (animeContainer) animeContainer.classList.remove('list-mode');
                 btnGrid.classList.add('active');
                 btnList.classList.remove('active');
                 localStorage.setItem('animeViewMode', 'grid');
             });
 
             btnList?.addEventListener('click', () => {
-                animeContainer.classList.add('list-mode');
+                if (animeContainer) animeContainer.classList.add('list-mode');
                 btnList.classList.add('active');
                 btnGrid.classList.remove('active');
                 localStorage.setItem('animeViewMode', 'list');

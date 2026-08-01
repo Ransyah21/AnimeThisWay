@@ -13,6 +13,10 @@ class AnimeController extends Controller
 {
     private function getStoragePath()
     {
+        // Prio 1: Cek mount point Linux, Prio 2: Fallback ke env/Windows
+        if (File::exists('/mnt/anime_pc')) {
+            return '/mnt/anime_pc';
+        }
         return env('ANIME_STORAGE_PATH', 'E:/FolderAnime');
     }
 
@@ -27,219 +31,218 @@ class AnimeController extends Controller
     }
 
     /**
-     * HELPER PINTAR: NGE-MATCHING SLUG WEB SAMA NAMA FOLDER LOKAL DENGAN PERSENTASE KEMIRIPAN
+     * HELPER PINTAR: NGE-MATCHING SLUG WEB SAMA NAMA FOLDER LOKAL
      */
-/**
-     * HELPER PINTAR: NGE-MATCHING SLUG WEB SAMA NAMA FOLDER LOKAL (DENGAN FILTER SEASON)
+    /**
+     * HELPER PINTAR: NGE-MATCHING SLUG WEB SAMA NAMA FOLDER LOKAL (STRICT ANTI-BENTROK)
      */
-    private function findMatchingFolder($folders, $targetSlug)
-    {
-        $cleanTarget = str_replace('-', ' ', $targetSlug);
-        
-        // 1. Cek Apakah URL/Slug Mengandung Nomor Season (misal: season-4, season-2, s4, s2)
-        preg_match('/season\s*(\d+)|s0?(\d+)/i', $cleanTarget, $seasonMatches);
-        $targetSeasonNum = $seasonMatches[1] ?? $seasonMatches[2] ?? null;
+    private function extractSeasonNumber($string)
+{
+    $string = strtolower($string);
+    // Cek ordinal (4th, 3rd, dll)
+    if (preg_match('/(\d+)(?:st|nd|rd|th)\s*season/i', $string, $m)) {
+        return (int) $m[1];
+    }
+    // Cek standard (season 4, season-4, s4)
+    if (preg_match('/season[\s\-]?(\d+)|(?:^|[^a-z0-9])s(\d{1,2})(?:[^a-z0-9]|$)/i', $string, $m)) {
+        return (int) ($m[1] ?: $m[2]);
+    }
+    return null;
+}
 
-        $bestMatchFolder = null;
-        $highestSimilarity = 0;
+private function findMatchingFolder($folders, $targetSlug)
+{
+    $targetSlug   = strtolower($targetSlug);
+    $targetSeason = $this->extractSeasonNumber($targetSlug);
 
-        foreach ($folders as $folder) {
-            $folderName = basename($folder);
-            $cleanFolder = $this->cleanFolderKeyword($folderName);
+    foreach ($folders as $folder) {
+        $folderName   = basename($folder);
+        $folderSlug   = strtolower(Str::slug($folderName));
+        $folderSeason = $this->extractSeasonNumber($folderSlug);
 
-            // Cek Nomor Season di Nama Folder HDD
-            preg_match('/season\s*(\d+)|s0?(\d+)/i', $folderName, $folderSeasonMatches);
-            $folderSeasonNum = $folderSeasonMatches[1] ?? $folderSeasonMatches[2] ?? null;
-
-            // Kalo Slug URL ada Season-nya (misal Season 4), Folder HDD WAJIB punya Season yang sama!
-            if ($targetSeasonNum !== null) {
-                if ($folderSeasonNum != $targetSeasonNum) {
-                    continue; // Skip folder yang Season-nya gak cocok!
-                }
+        // Filter Season Strict: Jika target punya season, folder wajib punya season yang sama!
+        if ($targetSeason !== null) {
+            if ($folderSeason === null || $targetSeason !== $folderSeason) {
+                continue;
             }
-
-            // 2. Cek Kesamaan Kata Kunci Utama
-            if (!empty($cleanFolder) && (str_contains($cleanFolder, $cleanTarget) || str_contains($cleanTarget, $cleanFolder))) {
-                return $folder;
-            }
-
-            // 3. Hitung Kemiripan String (Fuzzy Match)
-            similar_text($cleanTarget, $cleanFolder, $percent);
-            if ($percent > $highestSimilarity && $percent >= 35) {
-                $highestSimilarity = $percent;
-                $bestMatchFolder = $folder;
+        } else {
+            if ($folderSeason !== null && $folderSeason > 1) {
+                continue;
             }
         }
 
-        return $bestMatchFolder;
+        // 1. Slug Persis
+        if ($folderSlug === $targetSlug) {
+            return $folder;
+        }
+
+        // 2. Similarity Matching
+        similar_text($targetSlug, $folderSlug, $percent);
+        if ($percent >= 75) {
+            return $folder;
+        }
     }
+
+    return null;
+}
+
     /**
-     * Menampilkan Katalog Beranda, Filter Musim, Browse All, & Hero Slider Banner
-     */
-/**
      * Menampilkan Katalog Beranda, Filter Musim, Browse All, & Hero Slider Banner
      */
     public function index(Request $request)
     {
-        $page          = (int) $request->get('page', 1);
-        $search        = trim($request->get('search', ''));
-        $selectedGenre = $request->get('genre', '');
-        $localOnly     = $request->get('local_only', 0);
-        $browseAll     = $request->get('browse_all', 0);
+        $page           = (int) $request->get('page', 1);
+        $search         = trim($request->get('search', ''));
+        $selectedGenre  = $request->get('genre', '');
+        $browseAll      = $request->get('browse_all', 0);
         
         $selectedSeason = strtoupper($request->get('season', ''));
         $selectedYear   = (int) $request->get('year', date('Y'));
 
-        // Fetch 5 Anime Trending untuk Hero Banner Slider
-        $bannerList = Cache::remember('hero_banner_trending_v6', now()->addHours(6), function () {
-            try {
-                $query = '
-                query {
-                  Page (page: 1, perPage: 5) {
-                    media (type: ANIME, sort: TRENDING_DESC) {
-                      title { romaji english }
-                      bannerImage
-                      coverImage { extraLarge }
-                      description
-                      averageScore
-                      genres
-                      isAdult
-                      trailer { id site }
-                    }
-                  }
-                }';
-
-                $res = Http::withoutVerifying()->timeout(5)->post('https://graphql.anilist.co', [
-                    'query' => $query
-                ]);
-
-                if ($res->successful() && !empty($res->json()['data']['Page']['media'])) {
-                    return collect($res->json()['data']['Page']['media'])->map(function ($item) {
-                        return [
-                            'title'    => $item['title']['english'] ?? $item['title']['romaji'],
-                            'slug'     => Str::slug($item['title']['english'] ?? $item['title']['romaji']),
-                            'banner'   => $item['bannerImage'] ?? $item['coverImage']['extraLarge'],
-                            'score'    => $item['averageScore'] ? ($item['averageScore'] / 10) : 'N/A',
-                            'synopsis' => Str::limit(strip_tags($item['description'] ?? ''), 160),
-                            'genres'   => array_slice($item['genres'] ?? [], 0, 3),
-                            'is_adult' => $item['isAdult'] ?? false,
-                        ];
-                    })->toArray();
-                }
-            } catch (\Exception $e) {}
-            return [];
-        });
-
-        // Scan Folder Penyimpanan Lokal
+        // Scan Folder Penyimpanan Lokal HDD
         $basePath = $this->getStoragePath();
         $folders = File::exists($basePath) ? File::directories($basePath) : [];
 
-        // Filter: Hanya Tampilkan Koleksi Lokal
-        if ($localOnly) {
-            $animeList = [];
-            foreach ($folders as $dir) {
-                $folderName = basename($dir);
-                $slug = Str::slug($folderName);
+        // 1. KALO USER BROWSE ALL / CARI / FILTER GENRE / DOKUMENTASI MUSIM
+        $isFullCatalogMode = $browseAll || !empty($search) || !empty($selectedGenre) || !empty($selectedSeason);
 
+        if ($isFullCatalogMode) {
+            $cacheKey = 'cat_full_v20_p' . $page . '_s' . Str::slug($search) . '_g' . Str::slug($selectedGenre) . '_sea' . $selectedSeason . '_' . $selectedYear;
+            $apiResult = Cache::remember($cacheKey, now()->addHours(6), function () use ($page, $search, $selectedGenre, $selectedSeason, $selectedYear) {
+                return $this->fetchFromAniList($page, $search, $selectedGenre, $selectedSeason, $selectedYear, 'POPULARITY_DESC', 42);
+            });
+
+            $animeList = $this->attachLocalFolderData($apiResult['items'] ?? [], $folders);
+            $hasNextPage = $apiResult['hasNextPage'] ?? false;
+            $allGenres = ['Action', 'Adventure', 'Comedy', 'Drama', 'Ecchi', 'Fantasy', 'Horror', 'Mecha', 'Romance', 'Sci-Fi', 'Slice of Life', 'Supernatural'];
+
+            return view('index', compact('animeList', 'page', 'search', 'selectedGenre', 'allGenres', 'hasNextPage', 'selectedSeason', 'selectedYear', 'browseAll'));
+        }
+
+        // 2. BERANDA UTAMA (SEKSI BERBEDA)
+        
+        // Seksi 1: Populer Minggu Ini
+        $popularList = Cache::remember('home_popular_v20', now()->addHours(4), function () {
+            return $this->fetchFromAniList(1, '', '', '', 2026, 'TRENDING_DESC', 12)['items'];
+        });
+
+        // Seksi 2: KHUSUS ANIME LOKAL SELESAI DOWNLOAD DI HDD ("Tersedia Ditonton di Server")
+        $localServerList = [];
+        foreach ($folders as $dir) {
+            $folderName = basename($dir);
+            $slug = Str::slug($folderName);
+
+            // Scan file video
+            $videos = File::glob($dir . '/*.{mp4,mkv,avi,MP4,MKV,AVI}', GLOB_BRACE);
+            
+            if (count($videos) === 0) {
                 $subDirectories = File::directories($dir);
-                if (count($subDirectories) > 0) {
-                    $videos = File::glob($subDirectories[0] . '/*.{mp4,mkv,avi}', GLOB_BRACE);
-                } else {
-                    $videos = File::glob($dir . '/*.{mp4,mkv,avi}', GLOB_BRACE);
+                foreach ($subDirectories as $subDir) {
+                    $subVideos = File::glob($subDir . '/*.{mp4,mkv,avi,MP4,MKV,AVI}', GLOB_BRACE);
+                    $videos = array_merge($videos, $subVideos);
                 }
+            }
 
-                $coverImage = Cache::remember('cover_api_' . $slug, now()->addDays(14), function () use ($folderName) {
-                    try {
-                        $query = 'query ($search: String) { Media (search: $search, type: ANIME) { coverImage { extraLarge } } }';
-                        $res = Http::withoutVerifying()->timeout(3)->post('https://graphql.anilist.co', [
-                            'query' => $query,
-                            'variables' => ['search' => $folderName]
-                        ]);
-                        if ($res->successful() && !empty($res->json()['data']['Media']['coverImage']['extraLarge'])) {
-                            return $res->json()['data']['Media']['coverImage']['extraLarge'];
-                        }
-                    } catch (\Exception $e) {}
-                    return 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21710-C31TspuRylC1.png';
-                });
+            if (count($videos) > 0) {
+                // KODE BARU (FIX COVER LOKAL HDD):
+$coverImage = Cache::remember('cover_api_v30_' . $slug, now()->addDays(14), function () use ($folderName) {
+    try {
+        // Cleaning string pencarian: "4th Season" / "4rd Season" -> "Season 4"
+        $cleanSearch = preg_replace('/(\d+)(?:st|nd|rd|th)[\s\-]*season/i', 'Season $1', $folderName);
+        if (str_contains(strtolower($cleanSearch), 'rezero')) {
+            $cleanSearch = preg_replace('/rezero/i', 'Re:Zero', $cleanSearch);
+        }
 
-                $animeList[] = [
+        $query = 'query ($search: String) { Media (search: $search, type: ANIME, sort: SEARCH_MATCH) { coverImage { extraLarge large } } }';
+        $res = Http::withoutVerifying()->timeout(4)->post('https://graphql.anilist.co', [
+            'query' => $query,
+            'variables' => ['search' => $cleanSearch]
+        ]);
+
+        if ($res->successful() && !empty($res->json()['data']['Media']['coverImage'])) {
+            $img = $res->json()['data']['Media']['coverImage'];
+            return $img['extraLarge'] ?? $img['large'];
+        }
+    } catch (\Exception $e) {}
+    
+    return 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21710-C31TspuRylC1.png';
+});
+
+                $localServerList[] = [
                     'title'           => $folderName,
                     'slug'            => $slug,
                     'image'           => $coverImage,
                     'score'           => 'Lokal',
-                    'synopsis'        => 'Anime ini tersimpan di penyimpanan lokal server.',
-                    'genres'          => ['Koleksi Lokal'],
+                    'synopsis'        => 'Anime ini siap ditonton langsung dari server HDD.',
+                    'genres'          => ['Koleksi Server'],
                     'has_local_video' => true,
                     'total_episodes'  => count($videos),
                     'is_adult'        => false,
                     'trailer_id'      => null,
+                    'next_airing_episode' => null,
                 ];
             }
-
-            $allGenres = ['Action', 'Adventure', 'Comedy', 'Drama', 'Ecchi', 'Fantasy', 'Horror', 'Mecha', 'Romance', 'Sci-Fi', 'Slice of Life', 'Supernatural'];
-            $hasNextPage = false;
-
-            return view('index', compact('animeList', 'page', 'search', 'selectedGenre', 'allGenres', 'hasNextPage', 'selectedSeason', 'selectedYear', 'browseAll', 'bannerList'));
         }
-
-        // Ambil Katalog API & COCOKKAN DENGAN AI MATCHING FOLDER
-        $cacheKey = 'cat_v7_p' . $page . '_s' . Str::slug($search) . '_g' . Str::slug($selectedGenre) . '_sea' . $selectedSeason . '_' . $selectedYear . '_b' . $browseAll;
-        $apiResult = Cache::remember($cacheKey, now()->addHours(12), function () use ($page, $search, $selectedGenre, $selectedSeason, $selectedYear, $browseAll) {
-            return $this->fetchFromAniList($page, $search, $selectedGenre, $selectedSeason, $selectedYear, $browseAll);
+        
+        // Seksi 3: Update Rilis Terbaru (Releasing)
+        $latestList = Cache::remember('home_latest_v20', now()->addMinutes(30), function () {
+            return $this->fetchFromAniList(1, '', '', '', 2026, 'UPDATED_AT', 12, ['RELEASING'])['items'];
         });
 
-        $catalog = $apiResult['items'] ?? [];
-        $hasNextPage = $apiResult['hasNextPage'] ?? false;
-
-        $animeList = [];
-        if (!empty($catalog)) {
-            foreach ($catalog as $item) {
-                $slug = Str::slug($item['title']);
-                
-                // PANGGIL AI FUZZY MATCHING BIAR DETEKSI FOLDER LOKAL BIARPUN NAMANYA ANEH
-                $matchedFolder = $this->findMatchingFolder($folders, $slug);
-                $hasLocalVideo = $matchedFolder !== null;
-
-                $totalEps = 0;
-                if ($hasLocalVideo) {
-                    $subDirectories = File::directories($matchedFolder);
-                    if (count($subDirectories) > 0) {
-                        $videos = File::glob($subDirectories[0] . '/*.{mp4,mkv,avi}', GLOB_BRACE);
-                    } else {
-                        $videos = File::glob($matchedFolder . '/*.{mp4,mkv,avi}', GLOB_BRACE);
-                    }
-                    $totalEps = count($videos);
-                }
-
-                $animeList[] = [
-                    'title'           => $item['title'],
-                    'slug'            => $slug,
-                    'image'           => $item['image'],
-                    'score'           => $item['score'],
-                    'synopsis'        => $item['synopsis'] ?? '',
-                    'genres'          => $item['genres'] ?? [],
-                    'status'          => $item['status'] ?? 'FINISHED',
-                    'has_local_video' => $hasLocalVideo,
-                    'total_episodes'  => $totalEps,
-                    'is_adult'        => $item['is_adult'] ?? false,
-                    'trailer_id'      => $item['trailer_id'] ?? null,
-                ];
-            }
-        }
+        // Attach Folder HDD Local ke seksi 1 & 3
+        $popularList = $this->attachLocalFolderData($popularList, $folders);
+        $latestList  = $this->attachLocalFolderData($latestList, $folders);
 
         $allGenres = ['Action', 'Adventure', 'Comedy', 'Drama', 'Ecchi', 'Fantasy', 'Horror', 'Mecha', 'Romance', 'Sci-Fi', 'Slice of Life', 'Supernatural'];
 
-        return view('index', compact('animeList', 'page', 'search', 'selectedGenre', 'allGenres', 'hasNextPage', 'selectedSeason', 'selectedYear', 'browseAll', 'bannerList'));
+        return view('index', compact('popularList', 'localServerList', 'latestList', 'page', 'search', 'selectedGenre', 'allGenres', 'selectedSeason', 'selectedYear', 'browseAll'));
     }
-    
-    private function fetchFromAniList($page, $search, $genre = '', $season = '', $year = 2026, $browseAll = 0)
+
+    private function attachLocalFolderData($items, $folders)
+    {
+        $animeList = [];
+        foreach ($items as $item) {
+            $slug = Str::slug($item['title']);
+            $matchedFolder = $this->findMatchingFolder($folders, $slug);
+            $hasLocalVideo = $matchedFolder !== null;
+
+            $totalEps = 0;
+            if ($hasLocalVideo) {
+                $subDirectories = File::directories($matchedFolder);
+                $videos = count($subDirectories) > 0
+                    ? File::glob($subDirectories[0] . '/*.{mp4,mkv,avi}', GLOB_BRACE)
+                    : File::glob($matchedFolder . '/*.{mp4,mkv,avi}', GLOB_BRACE);
+                $totalEps = count($videos);
+            }
+
+            $airingInfo = null;
+            if (!empty($item['nextAiringEpisode'])) {
+                $airingAt = $item['nextAiringEpisode']['airingAt'];
+                $nextAiringDate = \Carbon\Carbon::createFromTimestamp($airingAt)->setTimezone('Asia/Jakarta');
+                $airingInfo = [
+                    'episode' => $item['nextAiringEpisode']['episode'],
+                    'time'    => $nextAiringDate->translatedFormat('d M (H:i) \W\I\B'),
+                ];
+            }
+
+            $animeList[] = array_merge($item, [
+                'slug'                => $slug,
+                'has_local_video'     => $hasLocalVideo,
+                'total_episodes'      => $totalEps,
+                'next_airing_episode' => $airingInfo,
+            ]);
+        }
+        return $animeList;
+    }
+
+    private function fetchFromAniList($page, $search = '', $genre = '', $season = '', $year = 2026, $sort = 'POPULARITY_DESC', $perPage = 42, $statusIn = null)
     {
         try {
             $query = '
-            query ($page: Int, $search: String, $genre: String, $season: MediaSeason, $seasonYear: Int, $status_in: [MediaStatus]) {
-              Page (page: $page, perPage: 42) {
+            query ($page: Int, $perPage: Int, $search: String, $genre: String, $season: MediaSeason, $seasonYear: Int, $status_in: [MediaStatus], $sort: [MediaSort]) {
+              Page (page: $page, perPage: $perPage) {
                 pageInfo { hasNextPage }
-                media (search: $search, genre: $genre, season: $season, seasonYear: $seasonYear, status_in: $status_in, type: ANIME, sort: POPULARITY_DESC) {
+                media (search: $search, genre: $genre, season: $season, seasonYear: $seasonYear, status_in: $status_in, sort: $sort, type: ANIME) {
                   title { romaji english }
                   coverImage { extraLarge }
                   averageScore
@@ -248,21 +251,24 @@ class AnimeController extends Controller
                   status
                   isAdult
                   trailer { id site }
+                  nextAiringEpisode {
+                    airingAt
+                    timeUntilAiring
+                    episode
+                  }
                 }
               }
             }';
 
-            $variables = ['page' => $page];
+            $variables = ['page' => $page, 'perPage' => $perPage, 'sort' => [$sort]];
             if (!empty($search)) $variables['search'] = $search;
             if (!empty($genre)) $variables['genre'] = $genre;
-            
-            if ($browseAll || empty($season)) {
-                $variables['status_in'] = ['FINISHED', 'RELEASING'];
-            }
-
             if (!empty($season)) {
                 $variables['season']     = $season;
                 $variables['seasonYear'] = $year;
+            }
+            if ($statusIn) {
+                $variables['status_in'] = $statusIn;
             }
 
             $res = Http::withoutVerifying()->timeout(6)->post('https://graphql.anilist.co', [
@@ -279,14 +285,15 @@ class AnimeController extends Controller
                     }
 
                     return [
-                        'title'      => $item['title']['english'] ?? $item['title']['romaji'],
-                        'image'      => $item['coverImage']['extraLarge'],
-                        'score'      => $item['averageScore'] ? ($item['averageScore'] / 10) : 'N/A',
-                        'synopsis'   => strip_tags($item['description'] ?? 'Informasi sinopsis belum tersedia.'),
-                        'genres'     => array_slice($item['genres'] ?? [], 0, 3),
-                        'status'     => $item['status'] ?? 'FINISHED',
-                        'is_adult'   => $item['isAdult'] ?? false,
-                        'trailer_id' => $trailerId,
+                        'title'             => $item['title']['english'] ?? $item['title']['romaji'],
+                        'image'             => $item['coverImage']['extraLarge'],
+                        'score'             => $item['averageScore'] ? ($item['averageScore'] / 10) : 'N/A',
+                        'synopsis'          => strip_tags($item['description'] ?? 'Informasi sinopsis belum tersedia.'),
+                        'genres'            => array_slice($item['genres'] ?? [], 0, 3),
+                        'status'            => $item['status'] ?? 'FINISHED',
+                        'is_adult'          => $item['isAdult'] ?? false,
+                        'trailer_id'        => $trailerId,
+                        'nextAiringEpisode' => $item['nextAiringEpisode'] ?? null,
                     ];
                 })->toArray();
 
@@ -295,7 +302,8 @@ class AnimeController extends Controller
                     'hasNextPage' => $pageData['pageInfo']['hasNextPage'] ?? false
                 ];
             }
-        } catch (\Exception $e) {}
+        } catch (\Exception $e) {
+        }
 
         return ['items' => [], 'hasNextPage' => false];
     }
@@ -306,22 +314,23 @@ public function show($slug)
         $folders = File::exists($basePath) ? File::directories($basePath) : [];
         $episodes = [];
         $hasVideo = false;
-        $folderTitle = ucfirst(str_replace('-', ' ', $slug));
 
-        // 1. PANGGIL MATCHING FOLDER LOKAL
+        // Bikin title default MURNI dari slug URL-nya sendiri dulu (Biar gak ketukar anime lain!)
+        $folderTitle = ucwords(str_replace('-', ' ', $slug));
+
         $matchedFolder = $this->findMatchingFolder($folders, $slug);
 
         if ($matchedFolder) {
             $folderTitle = basename($matchedFolder);
             $subDirectories = File::directories($matchedFolder);
-            
+
             if (count($subDirectories) > 0) {
-                $videos = File::glob($subDirectories[0] . '/*.{mp4,mkv,avi}', GLOB_BRACE);
+                $videos = File::glob($subDirectories[0] . '/*.{mp4,mkv,avi,MP4,MKV,AVI}', GLOB_BRACE);
             } else {
-                $videos = File::glob($matchedFolder . '/*.{mp4,mkv,avi}', GLOB_BRACE);
+                $videos = File::glob($matchedFolder . '/*.{mp4,mkv,avi,MP4,MKV,AVI}', GLOB_BRACE);
             }
 
-            natsort($videos);
+                natsort($videos);
             $videos = array_values($videos);
 
             foreach ($videos as $index => $video) {
@@ -333,67 +342,62 @@ public function show($slug)
             $hasVideo = count($episodes) > 0;
         }
 
-        // 2. METADATA ANILIST DENGAN SMART SEARCH FALLBACK
-        $animeDetail = Cache::remember('detail_info_v13_' . $slug, now()->addDays(7), function () use ($slug, $folderTitle) {
-            try {
-                $rawSlug = str_replace('-', ' ', $slug);
+        // Cache V300 Biar Gak Kebawa Hantu Cache Boku no Kanojo Lagi
+        $animeDetail = Cache::remember('detail_info_v301_' . $slug, now()->addDays(7), function () use ($slug, $folderTitle) {
+    try {
+        // Bersihkan slug untuk pencarian API
+// Clean slug untuk pencarian GraphQL AniList
+$searchQuery = str_replace('-', ' ', $slug);
 
-                // Bersihkan slug dari simbol/kata aneh buat query AniList
-                $cleanSearch = trim(preg_replace('/cant|can-t|season\s*\d+/i', '', $rawSlug));
-                $cleanSearch = preg_replace('/[^a-zA-Z0-9\s]/', ' ', $cleanSearch);
+// Normalize typos typo "4rd season" / "4th season" -> "Season 4"
+$searchQuery = preg_replace('/(\d+)(?:st|nd|rd|th)[\s\-]*season/i', 'Season $1', $searchQuery);
+// Khusus ReZero jika slugnya bawa rezero
+if (str_contains(strtolower($searchQuery), 'rezero')) {
+    $searchQuery = preg_replace('/rezero/i', 'Re:Zero', $searchQuery);
+}
 
-                $searchQueries = array_unique([
-                    $rawSlug,
-                    $cleanSearch,
-                    str_replace('cant', 'cant decline', $rawSlug),
-                    trim(explode(' ', $rawSlug)[0] ?? '') // Ambil kata pertama (Komori)
-                ]);
+$gqlQuery = '
+query ($search: String) {
+  Media (search: $search, type: ANIME, sort: SEARCH_MATCH) {
+    id
+    title { romaji english native }
+    coverImage { extraLarge large }
+    synonyms format episodes status
+    startDate { year month day } endDate { year month day }
+    season seasonYear
+    studios { edges { isMain node { name } } }
+    source genres duration averageScore popularity favourites isAdult
+    trailer { id site } description
+  }
+}';
 
-                $gqlQuery = '
-                query ($search: String) {
-                  Media (search: $search, type: ANIME, sort: SEARCH_MATCH) {
-                    id
-                    title { romaji english native }
-                    coverImage { extraLarge large }
-                    synonyms format episodes status
-                    startDate { year month day } endDate { year month day }
-                    season seasonYear
-                    studios { edges { isMain node { name } } }
-                    source genres duration averageScore popularity favourites isAdult
-                    trailer { id site } description
-                  }
-                }';
-
-                $mediaData = null;
-
-                foreach ($searchQueries as $q) {
-                    if (strlen(trim($q)) < 3) continue;
-
-                    $res = Http::withoutVerifying()->timeout(4)->post('https://graphql.anilist.co', [
-                        'query' => $gqlQuery,
-                        'variables' => ['search' => $q]
-                    ]);
-
-                    if ($res->successful() && !empty($res->json()['data']['Media'])) {
-                        $mediaData = $res->json()['data']['Media'];
-                        break;
-                    }
-                }
-
-                if ($mediaData) {
-                    $m = $mediaData;
+// Panggil HTTP pake $searchQuery yang udah bersih
+$res = Http::withoutVerifying()->timeout(4)->post('https://graphql.anilist.co', [
+    'query' => $gqlQuery,
+    'variables' => ['search' => $searchQuery]
+]);
+                if ($res->successful() && !empty($res->json()['data']['Media'])) {
+                    $m = $res->json()['data']['Media'];
                     $rawSynopsis = strip_tags($m['description'] ?? 'Informasi sinopsis belum tersedia.');
 
                     $synopsisIndo = $rawSynopsis;
                     if (!empty($rawSynopsis) && $rawSynopsis !== 'Informasi sinopsis belum tersedia.') {
                         try {
                             $trRes = Http::withoutVerifying()->timeout(3)->get('https://translate.googleapis.com/translate_a/single', [
-                                'client' => 'gtx', 'sl' => 'auto', 'tl' => 'id', 'dt' => 't', 'q' => $rawSynopsis
+                                'client' => 'gtx',
+                                'sl' => 'auto',
+                                'tl' => 'id',
+                                'dt' => 't',
+                                'q' => $rawSynopsis
                             ]);
                             if ($trRes->successful() && isset($trRes->json()[0])) {
                                 $translatedText = '';
-                                foreach ($trRes->json()[0] as $s) { $translatedText .= $s[0] ?? ''; }
-                                if (!empty(trim($translatedText))) { $synopsisIndo = $translatedText; }
+                                foreach ($trRes->json()[0] as $s) {
+                                    $translatedText .= $s[0] ?? '';
+                                }
+                                if (!empty(trim($translatedText))) {
+                                    $synopsisIndo = $translatedText;
+                                }
                             }
                         } catch (\Exception $e) {}
                     }
@@ -402,18 +406,21 @@ public function show($slug)
                     $producers = [];
                     if (!empty($m['studios']['edges'])) {
                         foreach ($m['studios']['edges'] as $edge) {
-                            if ($edge['isMain']) { $mainStudio = $edge['node']['name']; }
-                            else { $producers[] = $edge['node']['name']; }
+                            if ($edge['isMain']) {
+                                $mainStudio = $edge['node']['name'];
+                            } else {
+                                $producers[] = $edge['node']['name'];
+                            }
                         }
                     }
 
-                    $startStr = isset($m['startDate']['year']) ? $m['startDate']['year'].'-'.($m['startDate']['month']??'1').'-'.($m['startDate']['day']??'1') : '?';
-                    $endStr = isset($m['endDate']['year']) ? $m['endDate']['year'].'-'.($m['endDate']['month']??'1').'-'.($m['endDate']['day']??'1') : '?';
+                    $startStr = isset($m['startDate']['year']) ? $m['startDate']['year'] . '-' . ($m['startDate']['month'] ?? '1') . '-' . ($m['startDate']['day'] ?? '1') : '?';
+                    $endStr = isset($m['endDate']['year']) ? $m['endDate']['year'] . '-' . ($m['endDate']['month'] ?? '1') . '-' . ($m['endDate']['day'] ?? '1') : '?';
 
                     $coverUrl = $m['coverImage']['extraLarge'] ?? $m['coverImage']['large'] ?? null;
 
                     return [
-                        'title_jp'     => $m['title']['romaji'] ?? $m['title']['native'] ?? $folderTitle,
+                        'title_jp'     => $folderTitle,
                         'title_en'     => $m['title']['english'] ?? '-',
                         'title_native' => $m['title']['native'] ?? '-',
                         'synonyms'     => implode(', ', array_slice($m['synonyms'] ?? [], 0, 3)),
@@ -423,15 +430,15 @@ public function show($slug)
                         'episodes'     => $m['episodes'] ?? '?',
                         'status'       => $m['status'] ?? 'Finished Airing',
                         'aired'        => "$startStr to $endStr",
-                        'premiered'    => ($m['season'] ?? '').' '.($m['seasonYear'] ?? ''),
+                        'premiered'    => ($m['season'] ?? '') . ' ' . ($m['seasonYear'] ?? ''),
                         'studio'       => $mainStudio,
                         'producers'    => count($producers) ? implode(', ', array_slice($producers, 0, 2)) : 'N/A',
                         'source'       => $m['source'] ?? 'Original',
                         'genres'       => $m['genres'] ?? ['Action'],
-                        'duration'     => ($m['duration'] ?? '24').' min. per ep.',
+                        'duration'     => ($m['duration'] ?? '24') . ' min. per ep.',
                         'rating'       => ($m['isAdult'] ?? false) ? 'R+ - Mild Nudity' : 'PG-13 - Teens 13+',
                         'score'        => $m['averageScore'] ? ($m['averageScore'] / 10) : 'N/A',
-                        'popularity'   => '#'.($m['popularity'] ?? '?'),
+                        'popularity'   => '#' . ($m['popularity'] ?? '?'),
                         'members'      => number_format($m['favourites'] ?? 0),
                         'trailer_id'   => ($m['trailer']['site'] ?? '') === 'youtube' ? $m['trailer']['id'] : null,
                     ];
@@ -439,12 +446,27 @@ public function show($slug)
             } catch (\Exception $e) {}
 
             return [
-                'title_jp' => $folderTitle, 'title_en' => '-', 'title_native' => '-', 'synonyms' => '-',
+                'title_jp' => $folderTitle,
+                'title_en' => '-',
+                'title_native' => '-',
+                'synonyms' => '-',
                 'image' => 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21710-C31TspuRylC1.png',
-                'synopsis' => 'Informasi detail belum tersedia.', 'format' => 'TV', 'episodes' => '?',
-                'status' => 'Unknown', 'aired' => '?', 'premiered' => '?', 'studio' => 'N/A',
-                'producers' => 'N/A', 'source' => 'Manga', 'genres' => ['Action'], 'duration' => '24 min.',
-                'rating' => 'PG-13', 'score' => 'N/A', 'popularity' => '?', 'members' => '0', 'trailer_id' => null,
+                'synopsis' => 'Informasi detail belum tersedia.',
+                'format' => 'TV',
+                'episodes' => '?',
+                'status' => 'Unknown',
+                'aired' => '?',
+                'premiered' => '?',
+                'studio' => 'N/A',
+                'producers' => 'N/A',
+                'source' => 'Manga',
+                'genres' => ['Action'],
+                'duration' => '24 min.',
+                'rating' => 'PG-13',
+                'score' => 'N/A',
+                'popularity' => '?',
+                'members' => '0',
+                'trailer_id' => null,
             ];
         });
 
@@ -456,26 +478,25 @@ public function show($slug)
 
         return view('anime', compact('selectedAnime'));
     }
-    
+
     public function watch($slug, $eps, Request $request)
     {
         $eps = (int) $eps;
         $selectedSeason = (int) $request->get('season', 1);
         $basePath = $this->getStoragePath();
         $folders = File::exists($basePath) ? File::directories($basePath) : [];
-        
+
         $folderTitle = ucfirst(str_replace('-', ' ', $slug));
         $currentVideoUrl = null;
         $totalLocalEps = 0;
         $availableSeasons = [];
 
-        // PANGGIL HELPER MATCHING PINTAR KITA
         $matchedFolder = $this->findMatchingFolder($folders, $slug);
 
         if ($matchedFolder) {
             $folderTitle = basename($matchedFolder);
             $subDirectories = File::directories($matchedFolder);
-            
+
             if (count($subDirectories) > 0) {
                 foreach ($subDirectories as $subDir) {
                     $sName = basename($subDir);
@@ -521,7 +542,8 @@ public function show($slug)
                         'genres' => $m['genres'] ?? [],
                     ];
                 }
-            } catch (\Exception $e) {}
+            } catch (\Exception $e) {
+            }
 
             return ['id' => null, 'title' => $folderTitle, 'genres' => ['Action', 'Comedy']];
         });
@@ -545,15 +567,23 @@ public function show($slug)
                         ];
                     })->toArray();
                 }
-            } catch (\Exception $e) {}
+            } catch (\Exception $e) {
+            }
 
             return [];
         });
 
         return view('watch', compact(
-            'slug', 'eps', 'folderTitle', 'currentVideoUrl', 
-            'totalLocalEps', 'animeDetail', 'recommendations', 'mainGenre',
-            'availableSeasons', 'selectedSeason'
+            'slug',
+            'eps',
+            'folderTitle',
+            'currentVideoUrl',
+            'totalLocalEps',
+            'animeDetail',
+            'recommendations',
+            'mainGenre',
+            'availableSeasons',
+            'selectedSeason'
         ));
     }
 
@@ -569,7 +599,6 @@ public function show($slug)
 
         if (File::exists($basePath)) {
             $folders = File::directories($basePath);
-            // PANGGIL MATCHING PINTAR SUPAYA TAHU PATH VIDEO ASLINYA
             $matchedFolder = $this->findMatchingFolder($folders, $slug);
 
             if ($matchedFolder) {
@@ -629,7 +658,7 @@ public function show($slug)
         if ($ext === 'ass') {
             $vttContent = "WEBVTT\n\n";
             $lines = explode("\n", $content);
-            
+
             foreach ($lines as $line) {
                 if (str_starts_with(trim($line), 'Dialogue:')) {
                     $parts = explode(',', $line, 10);
