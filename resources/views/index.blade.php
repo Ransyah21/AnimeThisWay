@@ -11,11 +11,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AnimeThisWay - Portal Informasi & Pemutar Anime</title>
     <link rel="icon" href="Gambar/Logo-APL-Myanime.png" type="image/x-icon" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <!-- LIBRARY LOCALFORAGE UNTUK DATABASE OFFLINE INDEXEDDB -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
 
@@ -63,7 +63,7 @@
 
       #particles-background { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: -2; overflow: hidden; }
       .container { max-width: 1350px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 2; }
-      
+
       /* NAVBAR ULTIMATE */
       .abt {
         background-color: rgba(18, 18, 20, 0.95); backdrop-filter: blur(12px);
@@ -127,7 +127,7 @@
         background-size: cover; background-position: center 20%; display: flex; align-items: flex-end;
       }
       .hero-slide-item.active { opacity: 1; z-index: 2; }
-      
+
       .hero-slide-overlay {
         position: absolute; inset: 0;
         background: linear-gradient(to right, rgba(12, 12, 14, 0.95) 15%, rgba(12, 12, 14, 0.5) 50%, rgba(12, 12, 14, 0.2) 100%),
@@ -157,7 +157,7 @@
         display: inline-flex; align-items: center; gap: 8px;
       }
       .btn-hero-watch:hover { background: #ff8c00; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,162,0,0.45); }
-      
+
       .hero-slider-dots {
         position: absolute; bottom: 25px; right: 40px; z-index: 10; display: flex; gap: 8px;
       }
@@ -191,7 +191,7 @@
         margin-bottom: 22px; flex-wrap: wrap; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #222;
       }
       .section-header h2 { color: #ffa200; font-size: 18px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 10px; }
-      
+
       .view-switcher { display: flex; gap: 4px; background: #161618; padding: 4px; border-radius: 8px; border: 1px solid #2a2a2e; }
       .view-btn {
         background: transparent; border: none; color: #888; padding: 6px 12px;
@@ -282,7 +282,7 @@
         font-weight: 700; font-size: 12px; border-radius: 6px; text-decoration: none; transition: background 0.2s;
       }
       .btn-hover-watch:hover { background: #ff8c00; }
-      
+
       /* EFEK BLUR SENSOR 18+ */
       .anime-item.nsfw-blurred img { filter: blur(18px) grayscale(80%); pointer-events: none; }
       .nsfw-overlay-badge {
@@ -416,7 +416,7 @@
         <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">Tentang Kami</a>
         <a href="#" id="genre-popup-btn">Kategori Genre</a>
         <a href="#" id="mylist-btn"><i class="fas fa-bookmark" style="color:#ffa200"></i> My List (<span id="mylist-count">0</span>)</a>
-        
+
         <div class="nav-search-container" id="nav-search-wrapper">
           <i class="fas fa-search nav-search-icon-inside"></i>
           <form action="{{ url('/') }}" method="GET" id="nav-search-form">
@@ -429,9 +429,11 @@
 
         <a href="#" id="nsfw-toggle-btn" style="color: #ff4d4d; border: 1px solid rgba(255, 77, 77, 0.4);"><i class="fas fa-eye-slash"></i> Sensor 18+ (ON)</a>
 
-        <a href="#" id="scan-local-folder-btn" style="color:#ffa200; border:1px solid rgba(255,162,0,0.4); background:rgba(255,162,0,0.1);"><i class="fas fa-folder-plus"></i> Scan Folder HP</a>
+        <a href="/local-player" class="{{ request()->is('local-player') ? 'active' : '' }}" style="color:#ffa200; border:1px solid rgba(255,162,0,0.4); background:rgba(255,162,0,0.1);">
+          <i class="fas fa-folder-plus"></i> Pemutar Lokal HP
+        </a>
         <a href="#" id="server-setting-btn" style="color: #28a745;"><i class="fas fa-server"></i> Server Rumah</a>
-        
+
         <a href="{{ url('/') }}?local_only=1" class="{{ request('local_only') ? 'active' : '' }}" id="local-hdd-nav-item" style="display: none;"><i class="fas fa-folder-open"></i> Koleksi Lokal</a>
       </div>
     </nav>
@@ -522,7 +524,7 @@
 
             <div class="section-header">
               <h2>
-                <i class="fas fa-layer-group"></i> 
+                <i class="fas fa-layer-group"></i>
                 @if(request('local_only'))
                   Koleksi Anime Lokal Server
                 @elseif(request('browse_all'))
@@ -547,7 +549,7 @@
               </div>
             </div>
 
-            <!-- ANIME LIST CONTAINER (DENGAN ATRIBUT TITLE DIBERSIHKAN BIAR TULISAN ABU BROWSER HILANG) -->
+            <!-- ANIME LIST CONTAINER -->
             <div id="anime-list-container" class="anime-list">
               @forelse($animeList as $i => $anime)
                 @php
@@ -556,22 +558,22 @@
                   $genresStr    = implode(', ', array_slice($anime['genres'] ?? [], 0, 2));
                   $synopsisStr  = Str::limit($anime['synopsis'] ?? '', 100);
                 @endphp
-                <div class="anime-item {{ $isAdultAnime ? 'is-adult-item' : '' }}" 
-                     data-slug="{{ $anime['slug'] }}" 
-                     data-title="{{ $anime['title'] }}" 
+                <div class="anime-item {{ $isAdultAnime ? 'is-adult-item' : '' }}"
+                     data-slug="{{ $anime['slug'] }}"
+                     data-title="{{ $anime['title'] }}"
                      data-image="{{ $anime['image'] }}"
                      data-score="{{ $anime['score'] }}"
                      data-genres="{{ $genresStr }}"
                      data-synopsis="{{ $synopsisStr }}"
                      data-trailer="{{ $trailerId }}">
-                  
+
                   <button type="button" class="btn-bookmark" onclick="toggleBookmark('{{ $anime['slug'] }}', '{{ addslashes($anime['title']) }}', '{{ $anime['image'] }}')">
                     <i class="fas fa-bookmark"></i>
                   </button>
 
                   <a href="/anime/{{ $anime['slug'] }}" class="anime-image-link" onclick="return handleAnimeClick(event, '{{ $anime['slug'] }}', {{ $isAdultAnime ? 'true' : 'false' }});">
                     <img src="{{ $anime['image'] }}" alt="{{ $anime['title'] }}" onerror="this.onerror=null;this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21710-C31TspuRylC1.png';">
-                    
+
                     @if($isAdultAnime)
                       <div class="nsfw-overlay-badge">
                         <i class="fas fa-exclamation-triangle"></i>
@@ -584,7 +586,7 @@
                     <h3 class="anime-title">
                       <a href="/anime/{{ $anime['slug'] }}" onclick="return handleAnimeClick(event, '{{ $anime['slug'] }}', {{ $isAdultAnime ? 'true' : 'false' }});">{{ $anime['title'] }}</a>
                     </h3>
-                    
+
                     <div class="anime-meta-info">
                       <p>
                         <i class="fas fa-play"></i>
@@ -667,20 +669,6 @@
             Batal
           </button>
         </div>
-      </div>
-    </div>
-
-    <!-- POPUP SCRAPER MEDIA LOKAL HP -->
-    <div id="scanned-media-popup" class="popup-modal">
-      <div class="popup-modal-content">
-        <button type="button" class="popup-modal-close" id="scanned-popup-close">&times;</button>
-        <h3 style="color:#ffa200; margin-bottom: 15px; font-family:'Play'; font-size:20px; text-align:center;">
-          <i class="fas fa-file-video"></i> Hasil Scan Video Anime di Perangkat Kamu
-        </h3>
-        <p style="font-size:12.5px; color:#aaa; text-align:center; margin-bottom:20px;" id="scan-status-text">
-          Pilih folder koleksi/download di memori HP kamu.
-        </p>
-        <div id="scanned-items-container" class="anime-list" style="grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));"></div>
       </div>
     </div>
 
@@ -772,6 +760,33 @@
         let countdownInterval = null;
         let currentCountdownVal = 3;
 
+        // Auto-Check Badge Hijau di Katalog berdasarkan data IndexedDB
+        document.addEventListener('DOMContentLoaded', async function() {
+            if (typeof localforage === 'undefined') return;
+            try {
+                const keys = await localforage.keys();
+                const handleKeys = keys.filter(k => k.startsWith('handles_'));
+
+                document.querySelectorAll('.anime-item[data-slug]').forEach(async (card) => {
+                    const slug = card.getAttribute('data-slug');
+                    const matchedKey = handleKeys.find(k => {
+                        let s = k.replace('handles_', '');
+                        return slug.includes(s) || s.includes(slug) || (slug.includes('rezero') && s.includes('rezero'));
+                    });
+
+                    if (matchedKey) {
+                        const episodes = await localforage.getItem(matchedKey) || [];
+                        if (episodes.length > 0) {
+                            const metaInfo = card.querySelector('.anime-meta-info p');
+                            if (metaInfo) {
+                                metaInfo.innerHTML = `<i class="fas fa-mobile-alt" style="color:#28a745;"></i> <span style="color:#28a745; font-weight:bold;"> Tersedia (${episodes.length} Eps)</span>`;
+                            }
+                        }
+                    }
+                });
+            } catch(e) {}
+        });
+
         // REGISTRASI SERVICE WORKER UNTUK OFFLINE PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -781,51 +796,11 @@
             });
         }
 
-        // SMART INDEXER KELOMPOKIN FILE LOKAL
-        function organizeAnimeFiles(foundVideos) {
-            let library = {};
-            foundVideos.forEach(video => {
-                let groupTitle = video.cleanTitle.split(' ')[0]; 
-                if (!library[groupTitle]) library[groupTitle] = [];
-                library[groupTitle].push(video);
-            });
-            return library;
-        }
-
-        // DATABASE LOKAL (LOCALFORAGE)
-        function loadLibraryFromDB() {
-            if (typeof localforage !== 'undefined') {
-                localforage.getItem('anime_library_data').then((data) => {
-                    if (data && data.length > 0) {
-                        const statusText = document.getElementById('scan-status-text');
-                        if (statusText) statusText.innerText = `Memuat ${data.length} anime tersimpan dari memori HP...`;
-                        renderLibrary(data);
-                    }
-                });
-            }
-        }
-
-        function renderLibrary(data) {
-            const container = document.getElementById('scanned-items-container');
-            if (!container || !data) return;
-            container.innerHTML = data.map((item, idx) => `
-                <div class="anime-item" id="scanned-card-${idx}">
-                    <div class="anime-image-link">
-                        <img id="scanned-img-${idx}" src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21710-C31TspuRylC1.png">
-                    </div>
-                    <div class="anime-details">
-                        <h3 class="anime-title" id="scanned-title-${idx}">${item.cleanTitle}</h3>
-                        <p style="font-size:10px; color:#28a745; margin-top:4px;"><i class="fas fa-check-circle"></i> Berkas Lokal</p>
-                    </div>
-                </div>
-            `).join('');
-        }
-
         // SCRIPT NOTICE TEXT ROTATE AUTOMATIS (10 DETIK)
         const noticeMessages = [
             `<i class="fas fa-info-circle" style="color:#ffa200;"></i> <strong>Informasi Sistem:</strong> Klik ikon bookmark <i class="fas fa-bookmark" style="color:#ffa200"></i> pada poster anime untuk menyimpannya ke daftar tontonan favorit kamu (My List).`,
             `<i class="fas fa-search" style="color:#ffa200;"></i> <strong>Pencarian Praktis:</strong> Tekan ikon <i class="fas fa-search" style="color:#ffa200"></i> di navbar untuk mencari judul anime kesukaanmu secara instan!`,
-            `<i class="fas fa-folder-plus" style="color:#ffa200;"></i> <strong>Fitur Lokal:</strong> Klik <strong style="color:#ffa200;"><i class="fas fa-folder-plus"></i> Scan Folder HP</strong> di navbar untuk mendeteksi koleksi video anime di memori HP kamu sendiri.`,
+            `<i class="fas fa-folder-plus" style="color:#ffa200;"></i> <strong>Pemutar Lokal:</strong> Akses menu <strong style="color:#ffa200;"><i class="fas fa-folder-plus"></i> Pemutar Lokal HP</strong> di navbar untuk memutar langsung koleksi video anime di HP-mu.`,
             `<i class="fas fa-server" style="color:#28a745;"></i> <strong>Server Rumah:</strong> Klik <strong style="color:#28a745;"><i class="fas fa-server"></i> Server Rumah</strong> di navbar untuk menghubungkan HP kamu ke koleksi HDD PC/Laptop di rumah.`,
             `<i class="fas fa-play-circle" style="color:#ffa200;"></i> <strong>Fitur Keren:</strong> Tunjuk kursor kamu ke poster anime, tunggu <strong>3 detik countdown</strong> di kursor untuk memutar Trailer!`,
             `<i class="fas fa-shield-alt" style="color:#ff4d4d;"></i> <strong>Kontrol Usia:</strong> Gunakan toggle <strong style="color:#ff4d4d;">Sensor 18+</strong> di navbar jika ingin mengaktifkan atau mematikan filter blur konten dewasa.`
@@ -865,7 +840,7 @@
 
             if (!globalCard || !videoBox || !countdownBadge) return;
 
-            document.querySelectorAll('.anime-item').forEach((item) => {
+            document.querySelectorAll('.anime-item[data-slug]').forEach((item) => {
                 function updatePositions(e) {
                     let cardWidth = 280;
                     let cardHeight = 280;
@@ -890,6 +865,8 @@
                 });
 
                 item.addEventListener('mouseenter', (e) => {
+                    if (item.classList.contains('local-hp-card')) return;
+
                     updatePositions(e);
 
                     const slug      = item.getAttribute('data-slug');
@@ -924,14 +901,14 @@
                             if ((!trailerId || trailerId === 'null') && title) {
                                 const searchQuery = encodeURIComponent(title + " official trailer");
                                 videoBox.innerHTML = `
-                                    <iframe src="https://www.youtube-nocookie.com/embed?listType=search&list=${searchQuery}&autoplay=1&mute=1&controls=0&modestbranding=1" 
-                                            allow="autoplay; encrypted-media" 
+                                    <iframe src="https://www.youtube-nocookie.com/embed?listType=search&list=${searchQuery}&autoplay=1&mute=1&controls=0&modestbranding=1"
+                                            allow="autoplay; encrypted-media"
                                             title="Trailer Search"></iframe>
                                 `;
                             } else if (trailerId && trailerId !== 'null') {
                                 videoBox.innerHTML = `
-                                    <iframe src="https://www.youtube-nocookie.com/embed/${trailerId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${trailerId}&modestbranding=1" 
-                                            allow="autoplay; encrypted-media" 
+                                    <iframe src="https://www.youtube-nocookie.com/embed/${trailerId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${trailerId}&modestbranding=1"
+                                            allow="autoplay; encrypted-media"
                                             title="Trailer"></iframe>
                                 `;
                             } else {
@@ -947,7 +924,7 @@
                     clearInterval(countdownInterval);
                     countdownBadge.classList.remove('show');
                     globalCard.classList.remove('show');
-                    
+
                     setTimeout(() => {
                         if (!globalCard.classList.contains('show')) {
                             videoBox.innerHTML = '';
@@ -960,7 +937,7 @@
         function updateNsfwStateUI() {
             let nsfwEnabled = localStorage.getItem('nsfwEnabled') === 'true';
             let btn = document.getElementById('nsfw-toggle-btn');
-            
+
             if (btn) {
                 if (nsfwEnabled) {
                     btn.innerHTML = `<i class="fas fa-eye"></i> Sensor 18+ (OFF)`;
@@ -987,7 +964,7 @@
 
         function handleAnimeClick(e, slug, isAdult) {
             let nsfwEnabled = localStorage.getItem('nsfwEnabled') === 'true';
-            
+
             if (isAdult && !nsfwEnabled) {
                 e.preventDefault();
                 pendingAdultSlug = slug;
@@ -1029,83 +1006,6 @@
             slideInterval = setInterval(nextSlide, 5000);
         }
 
-        // CLIENT-SIDE LOCAL FOLDER SCANNER + LOCALFORAGE DATABASE
-        async function scanUserLocalFolder() {
-            const popup = document.getElementById('scanned-media-popup');
-            const statusText = document.getElementById('scan-status-text');
-            const container = document.getElementById('scanned-items-container');
-
-            if (!('showDirectoryPicker' in window)) {
-                alert("Browser kamu belum mendukung File System API. Gunakan Chrome Desktop/Android versi terbaru.");
-                return;
-            }
-
-            try {
-                const dirHandle = await window.showDirectoryPicker();
-                popup.classList.add('visible');
-                statusText.innerText = "Memindai berkas video di dalam folder...";
-                container.innerHTML = `<p style="color:#ffa200; grid-column:1/-1; text-align:center;">Scanning video .mp4 & .mkv...</p>`;
-
-                const foundVideos = [];
-
-                for await (const entry of dirHandle.values()) {
-                    if (entry.kind === 'file') {
-                        const name = entry.name;
-                        if (name.endsWith('.mp4') || name.endsWith('.mkv')) {
-                            let cleanTitle = name
-                                .replace(/\[.*?\]|\(.*?\)|1080p|720p|480p|x264|x265|\.mp4|\.mkv/gi, '')
-                                .replace(/[_.-]/g, ' ')
-                                .replace(/\s+/g, ' ')
-                                .trim();
-
-                            foundVideos.push({ fileName: name, cleanTitle: cleanTitle });
-                        }
-                    }
-                }
-
-                if (foundVideos.length === 0) {
-                    statusText.innerText = "Tidak ada berkas video .mp4 / .mkv di folder yang dipilih.";
-                    container.innerHTML = `<p style="color:#888; grid-column:1/-1; text-align:center;">Folder kosong atau tidak berisi file video.</p>`;
-                    return;
-                }
-
-                statusText.innerText = `Ditemukan ${foundVideos.length} berkas video! Menyimpan ke Database HP...`;
-
-                // SIMPAN KE INDEXEDDB VIA LOCALFORAGE
-                if (typeof localforage !== 'undefined') {
-                    await localforage.setItem('anime_library_data', foundVideos);
-                }
-
-                renderLibrary(foundVideos);
-
-                for (let i = 0; i < foundVideos.length; i++) {
-                    const item = foundVideos[i];
-                    try {
-                        const gqlQuery = `query ($search: String) { Media (search: $search, type: ANIME) { title { romaji english } coverImage { large } } }`;
-                        const res = await fetch('https://graphql.anilist.co', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ query: gqlQuery, variables: { search: item.cleanTitle } })
-                        });
-                        const data = await res.json();
-
-                        if (data?.data?.Media) {
-                            const m = data.data.Media;
-                            const imgEl = document.getElementById(`scanned-img-${i}`);
-                            const titleEl = document.getElementById(`scanned-title-${i}`);
-                            if (imgEl) imgEl.src = m.coverImage.large;
-                            if (titleEl) titleEl.innerText = m.title.english || m.title.romaji;
-                        }
-                    } catch (e) {}
-                }
-
-                statusText.innerText = `Pemindaian Selesai! Ditemukan ${foundVideos.length} anime lokal di memori HP kamu.`;
-
-            } catch (err) {
-                if (err.name !== 'AbortError') console.error(err);
-            }
-        }
-
         function checkServerConnection() {
             let serverIp = localStorage.getItem('homeServerIp');
             let localNav = document.getElementById('local-hdd-nav-item');
@@ -1145,7 +1045,7 @@
             let countEl = document.getElementById('mylist-count');
             if (countEl) countEl.innerText = list.length;
 
-            document.querySelectorAll('.anime-item').forEach(item => {
+            document.querySelectorAll('.anime-item[data-slug]').forEach(item => {
                 let slug = item.getAttribute('data-slug');
                 let btn = item.querySelector('.btn-bookmark');
                 if (btn && slug) {
@@ -1175,13 +1075,13 @@
         }
 
         document.addEventListener("DOMContentLoaded", () => {
-            loadLibraryFromDB();
             updateMyListUI();
             checkServerConnection();
             updateNsfwStateUI();
             resetSlideTimer();
-            initHoverTrailerPreview();
             initAutoRotateNotice();
+
+            setTimeout(initHoverTrailerPreview, 300);
 
             const splashScreen = document.getElementById('splash-screen');
             if (splashScreen) {
@@ -1248,17 +1148,6 @@
                     agePopup.classList.remove('visible');
                     pendingAdultSlug = null;
                 });
-            }
-
-            const scanBtn = document.getElementById('scan-local-folder-btn');
-            const scannedPopup = document.getElementById('scanned-media-popup');
-            const scannedClose = document.getElementById('scanned-popup-close');
-            if (scanBtn) {
-                scanBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    scanUserLocalFolder();
-                });
-                scannedClose?.addEventListener('click', () => scannedPopup.classList.remove('visible'));
             }
 
             const hamburgerBtn = document.getElementById('hamburger-btn');

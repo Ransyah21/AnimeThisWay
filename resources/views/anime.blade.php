@@ -3,170 +3,295 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $selectedAnime['title'] }} - AnimeThisWay</title>
+    <title>{{ $selectedAnime['title_jp'] }} - AnimeThisWay</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- LIBRARY LOCALFORAGE UNTUK BACA HANDLE DARI INDEXEDDB HP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
 
     <style>
         :root {
-            --bg: #0d0d0d;
-            --surface: #181818;
-            --surface-2: #242424;
-            --orange: #ffa200;
-            --text: #f2f2f2;
-            --text-dim: #aaa;
-            --line: #333;
+            --bg-dark: #08090d;
+            --card-bg: #11131a;
+            --card-bg-light: #181b24;
+            --accent: #ffa200;
+            --accent-glow: rgba(255, 162, 0, 0.2);
+            --text-main: #f3f4f8;
+            --text-sub: #8d93a5;
+            --border-line: rgba(255, 255, 255, 0.08);
+            --radius-main: 18px;
         }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif;
-            padding: 30px 20px 60px;
+            background: var(--bg-dark); color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            padding: 25px 20px 80px; min-height: 100vh;
         }
-        .container { max-width: 1000px; margin: 0 auto; }
-        
-        .btn-back {
+
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        .nav-back {
             display: inline-flex; align-items: center; gap: 8px;
-            padding: 10px 20px; background: var(--surface); color: var(--text-dim);
-            text-decoration: none; border-radius: 20px; font-size: 13px; font-weight: 700;
-            border: 1px solid var(--line); margin-bottom: 25px; transition: all 0.25s;
+            padding: 10px 20px; background: var(--card-bg); color: var(--text-sub);
+            text-decoration: none; border-radius: 30px; font-size: 13px; font-weight: 700;
+            border: 1px solid var(--border-line); margin-bottom: 25px; transition: all 0.25s ease;
         }
-        .btn-back:hover { background: var(--orange); color: #000; border-color: var(--orange); }
-
-        .detail-card {
-            background: var(--surface); border-radius: 16px; border: 1px solid var(--line);
-            padding: 25px; display: grid; grid-template-columns: 240px 1fr; gap: 30px;
-            margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-        .poster-img { width: 100%; border-radius: 12px; object-fit: cover; aspect-ratio: 2/3; }
-
-        .info-side h1 {
-            font-family: 'Play', sans-serif; color: var(--orange); font-size: 32px; margin-bottom: 12px;
-        }
-        .meta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-        .chip {
-            background: var(--surface-2); padding: 5px 12px; border-radius: 6px;
-            font-size: 12px; font-weight: 700; color: #fff; border: 1px solid #3a3a3a;
-        }
-        .chip.score { background: rgba(255,162,0,0.2); color: var(--orange); border-color: var(--orange); }
-
-        .synopsis {
-            font-size: 14px; line-height: 1.7; color: var(--text-dim); margin-bottom: 20px;
-            background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px;
+        .nav-back:hover {
+            background: var(--accent); color: #000; border-color: var(--accent);
+            box-shadow: 0 0 18px var(--accent-glow); transform: translateX(-3px);
         }
 
-        /* CARD TRAILER & EPISODE */
-        .section-box {
-            background: var(--surface); border-radius: 16px; border: 1px solid var(--line);
-            padding: 25px; margin-bottom: 30px;
-        }
-        .section-box h3 {
-            color: var(--orange); margin-bottom: 15px; font-family: 'Play', sans-serif;
-            display: flex; align-items: center; gap: 10px;
-        }
-        
-        /* RESPONSIVE YOUTUBE TRAILER CONTAINER */
-        .trailer-wrapper {
-            position: relative; padding-bottom: 56.25%; /* Ratio 16:9 */
-            height: 0; overflow: hidden; border-radius: 12px; border: 1px solid var(--line);
-        }
-        .trailer-wrapper iframe {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;
+        .hero-card {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #151822 100%);
+            border-radius: var(--radius-main); border: 1px solid var(--border-line);
+            padding: 30px; display: grid; grid-template-columns: 260px 1fr; gap: 30px;
+            margin-bottom: 25px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); position: relative;
         }
 
-        .ep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; }
-        .ep-btn {
-            background: var(--surface-2); color: #fff; text-align: center; padding: 12px;
-            border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px;
-            border: 1px solid var(--line); transition: all 0.2s;
+        .poster-box {
+            position: relative; border-radius: 14px; overflow: hidden;
+            border: 1px solid var(--border-line); box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            background: #18181b; min-height: 350px;
         }
-        .ep-btn:hover { background: var(--orange); color: #000; border-color: var(--orange); transform: translateY(-2px); }
+        .poster-box img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
 
-        .warning-box {
-            background: #1e1b12; border: 1px solid #7a5000; color: #ffca66;
-            padding: 20px; border-radius: 10px; text-align: center;
+        .title-jp {
+            font-family: 'Play', sans-serif; font-size: 34px; color: #fff;
+            margin-bottom: 4px; line-height: 1.2;
         }
-        .warning-box i { font-size: 30px; margin-bottom: 10px; display: block; color: var(--orange); }
+        .title-native { color: var(--accent); font-size: 14px; font-weight: 600; margin-bottom: 20px; }
 
-        @media (max-width: 650px) {
-            .detail-card { grid-template-columns: 1fr; }
-            .poster-img { max-width: 200px; margin: 0 auto; }
+        .metrics-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+        .metric-pill {
+            background: var(--card-bg-light); border: 1px solid var(--border-line);
+            padding: 8px 16px; border-radius: 12px; display: flex; align-items: center; gap: 8px;
+            font-size: 13px; font-weight: 600; color: var(--text-sub);
+        }
+        .metric-pill i { color: var(--accent); }
+        .metric-pill strong { color: #fff; }
+
+        .genre-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+        .tag {
+            background: rgba(255, 162, 0, 0.1); color: var(--accent);
+            border: 1px solid rgba(255, 162, 0, 0.25); padding: 5px 14px;
+            border-radius: 20px; font-size: 12px; font-weight: 700;
+        }
+
+        .synopsis-text {
+            background: rgba(0,0,0,0.2); border-radius: 12px; padding: 18px;
+            font-size: 13.5px; line-height: 1.7; color: var(--text-sub); border: 1px solid var(--border-line);
+        }
+        .synopsis-text h4 { color: #fff; font-size: 14px; margin-bottom: 8px; font-family: 'Play', sans-serif; }
+
+        .details-grid { display: grid; grid-template-columns: 1fr 340px; gap: 25px; }
+
+        .box-card {
+            background: var(--card-bg); border-radius: var(--radius-main);
+            border: 1px solid var(--border-line); padding: 25px; margin-bottom: 25px;
+        }
+        .box-card h3 {
+            color: var(--accent); font-family: 'Play', sans-serif; font-size: 18px;
+            margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+        }
+
+        .video-responsive {
+            position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
+            border-radius: 12px; border: 1px solid var(--border-line);
+        }
+        .video-responsive iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+        .ep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 10px; }
+        .ep-card {
+            background: var(--card-bg-light); color: #fff; text-align: center; padding: 12px;
+            border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 13px;
+            border: 1px solid var(--border-line); transition: all 0.2s ease; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .ep-card:hover, .ep-card.active-ep {
+            background: var(--accent); color: #000; border-color: var(--accent);
+            transform: translateY(-2px); box-shadow: 0 6px 15px var(--accent-glow);
+        }
+
+        .spec-list { display: flex; flex-direction: column; gap: 10px; }
+        .spec-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--card-bg-light); padding: 10px 14px; border-radius: 10px;
+            font-size: 12px; border: 1px solid var(--border-line);
+        }
+        .spec-item span { color: var(--text-sub); }
+        .spec-item strong { color: #fff; font-weight: 600; text-align: right; max-width: 60%; }
+
+        .empty-alert {
+            background: rgba(255, 162, 0, 0.05); border: 1px solid rgba(255, 162, 0, 0.25);
+            border-radius: 12px; padding: 22px; text-align: center; color: var(--accent);
+        }
+
+        @media (max-width: 850px) {
+            .hero-card { grid-template-columns: 1fr; }
+            .poster-box { max-width: 200px; margin: 0 auto; }
+            .details-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <a href="/" class="btn-back"><i class="fas fa-arrow-left"></i> Kembali ke Beranda</a>
+    <a href="{{ url()->previous() != url()->current() ? url()->previous() : '/' }}" class="nav-back">
+        <i class="fas fa-arrow-left"></i> Kembali ke Katalog
+    </a>
 
-    <!-- CARD DETAIL UTAMA -->
-    <div class="detail-card">
-        <div>
-            <img src="{{ $selectedAnime['image'] }}" alt="{{ $selectedAnime['title'] }}" class="poster-img">
+    <!-- HERO SECTION -->
+    <div class="hero-card">
+        <div class="poster-box">
+            @php
+                $fallbackCover = 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21710-C31TspuRylC1.png';
+                $posterImg = !empty($selectedAnime['image']) ? $selectedAnime['image'] : $fallbackCover;
+            @endphp
+            <img src="{{ $posterImg }}" 
+                 alt="Cover Poster Anime" 
+                 onerror="this.onerror=null; this.src='{{ $fallbackCover }}';">
         </div>
-        
-        <div class="info-side">
-            <h1>{{ $selectedAnime['title'] }}</h1>
-            
-            <div class="meta-chips">
-                <span class="chip score"><i class="fas fa-star"></i> {{ $selectedAnime['score'] }}</span>
-                <span class="chip"><i class="fas fa-tv"></i> {{ $selectedAnime['episodes'] }} Eps</span>
-                <span class="chip"><i class="fas fa-film"></i> {{ $selectedAnime['studio'] }}</span>
-                <span class="chip"><i class="fas fa-clock"></i> {{ $selectedAnime['status'] }}</span>
+
+        <div>
+            <h1 class="title-jp">{{ $selectedAnime['title_jp'] }}</h1>
+            <div class="title-native">{{ $selectedAnime['title_native'] ?? '-' }}</div>
+
+            <div class="metrics-bar">
+                <div class="metric-pill"><i class="fas fa-star"></i> <span>Score: <strong>{{ $selectedAnime['score'] ?? 'N/A' }}</strong></span></div>
+                <div class="metric-pill"><i class="fas fa-film"></i> <span>Format: <strong>{{ $selectedAnime['format'] ?? 'TV' }}</strong></span></div>
+                <div class="metric-pill"><i class="fas fa-clock"></i> <span>Durasi: <strong>{{ $selectedAnime['duration'] ?? '24 min.' }}</strong></span></div>
+                <div class="metric-pill"><i class="fas fa-layer-group"></i> <span>Total: <strong>{{ $selectedAnime['episodes'] ?? '?' }} Eps</strong></span></div>
             </div>
 
-            <div class="meta-chips" style="margin-bottom: 15px;">
-                @foreach($selectedAnime['genres'] as $g)
-                    <span class="chip" style="background:#2d2010; color:var(--orange);">{{ $g }}</span>
+            <div class="genre-tags">
+                @foreach($selectedAnime['genres'] ?? ['Action'] as $g)
+                    <span class="tag">{{ $g }}</span>
                 @endforeach
             </div>
 
-            <div class="synopsis">
-                <strong>Sinopsis:</strong><br>
-                {{ $selectedAnime['synopsis'] }}
+            <div class="synopsis-text">
+                <h4><i class="fas fa-book-open" style="color:var(--accent);"></i> Alur Cerita</h4>
+                {{ $selectedAnime['synopsis'] ?? 'Informasi detail belum tersedia.' }}
             </div>
         </div>
     </div>
 
-    <!-- AREA TRAILER YOUTUBE (KALAUN ADA) -->
-    @if(!empty($selectedAnime['trailer_id']))
-        <div class="section-box">
-            <h3><i class="fab fa-youtube" style="color: #ff0000;"></i> Official Trailer</h3>
-            <div class="trailer-wrapper">
-                <iframe 
-                    src="https://www.youtube.com/embed/{{ $selectedAnime['trailer_id'] }}" 
-                    title="Official Trailer" 
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                    allowfullscreen>
-                </iframe>
+    <!-- MAIN & SIDEBAR CONTENT -->
+    <div class="details-grid">
+        <div>
+            @if(!empty($selectedAnime['trailer_id']))
+                <div class="box-card" id="trailer-box-card">
+                    <h3><i class="fab fa-youtube" style="color:#ff3333;"></i> Trailer Cuplikan</h3>
+                    <div class="video-responsive">
+                        <iframe src="https://www.youtube.com/embed/{{ $selectedAnime['trailer_id'] }}" title="Trailer" allowfullscreen></iframe>
+                    </div>
+                </div>
+            @endif
+
+            <!-- PLAY EPISODE AREA (HYBRID SERVER / HP) -->
+            <div class="box-card">
+                <h3><i class="fas fa-play-circle"></i> Episode Tersedia</h3>
+
+                <!-- CONTAINER EPISODE SERBA-BISA -->
+                <div class="ep-grid" id="main-ep-grid" style="{{ !empty($selectedAnime['has_local_video']) ? 'display:grid;' : 'display:none;' }}">
+                    @if(!empty($selectedAnime['has_local_video']))
+                        @foreach($selectedAnime['local_episodes'] as $ep)
+                            <a href="/watch/{{ $selectedAnime['slug'] }}/episode-{{ $ep['episode'] }}" class="ep-card">
+                                Eps {{ $ep['episode'] }}
+                            </a>
+                        @endforeach
+                    @endif
+                </div>
+
+                <div class="empty-alert" id="hdd-warning-alert" style="{{ !empty($selectedAnime['has_local_video']) ? 'display:none;' : 'display:block;' }}">
+                    <i class="fas fa-box-open" style="font-size:26px; margin-bottom:8px;"></i>
+                    <div style="font-weight:700;">Belum Di-download Ke HDD Server</div>
+                    <p style="font-size:12px; margin-top:4px; color:var(--text-sub);">Memeriksa koleksi lokal HP kamu...</p>
+                </div>
             </div>
         </div>
-    @endif
 
-    <!-- DAFTAR EPISODE ATAU WARNING BILA BELUM DI-DOWNLOAD -->
-    <div class="section-box">
-        <h3><i class="fas fa-play-circle"></i> Daftar Episode</h3>
-
-        @if($selectedAnime['has_local_video'])
-            <div class="ep-grid">
-                @foreach($selectedAnime['local_episodes'] as $ep)
-                    <a href="/watch/{{ $selectedAnime['slug'] }}/episode-{{ $ep['episode'] }}" class="ep-btn">
-                        Eps {{ $ep['episode'] }}
-                    </a>
-                @endforeach
+        <div>
+            <div class="box-card">
+                <h3><i class="fas fa-sliders-h"></i> Detail Produksi</h3>
+                <div class="spec-list">
+                    <div class="spec-item"><span>Judul Inggris</span><strong>{{ $selectedAnime['title_en'] ?? '-' }}</strong></div>
+                    <div class="spec-item"><span>Status Rilis</span><strong>{{ $selectedAnime['status'] ?? 'Unknown' }}</strong></div>
+                    <div class="spec-item"><span>Tanggal Tayang</span><strong>{{ $selectedAnime['aired'] ?? '?' }}</strong></div>
+                    <div class="spec-item"><span>Musim & Tahun</span><strong>{{ $selectedAnime['premiered'] ?? '?' }}</strong></div>
+                    <div class="spec-item"><span>Studio Utama</span><strong>{{ $selectedAnime['studio'] ?? 'N/A' }}</strong></div>
+                    <div class="spec-item"><span>Produser</span><strong>{{ $selectedAnime['producers'] ?? 'N/A' }}</strong></div>
+                    <div class="spec-item"><span>Adaptasi dari</span><strong>{{ $selectedAnime['source'] ?? 'Manga' }}</strong></div>
+                    <div class="spec-item"><span>Rating Umur</span><strong>{{ $selectedAnime['rating'] ?? 'PG-13' }}</strong></div>
+                    <div class="spec-item"><span>Popularitas</span><strong>{{ $selectedAnime['popularity'] ?? '?' }}</strong></div>
+                    <div class="spec-item"><span>Favorit User</span><strong>{{ $selectedAnime['members'] ?? '0' }}</strong></div>
+                </div>
             </div>
-        @else
-            <div class="warning-box">
-                <i class="fas fa-exclamation-triangle"></i>
-                <strong>File Video Belum Tersedia</strong>
-                <p style="font-size: 13px; margin-top: 5px; color: #ccc;">
-                    Anime ini belum kamu download. Kamu tetap bisa tonton trailer di atas & baca sinopsisnya!
-                </p>
-            </div>
-        @endif
+        </div>
     </div>
 </div>
 
+<script>
+// HELPER NORMALIZE KATA UNTUK PEKA MATCHING ANIME LOKAL HP
+function superNormalize(str) {
+    return str.toLowerCase()
+        .replace(/[^a-z0-9]/g, '') // Hapus simbol, strip, spasi, apostrof
+        .replace(/season\d+|s\d+|ovas?|breaktime/gi, '');
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+    const currentSlug  = "{{ $selectedAnime['slug'] }}";
+    const mainGrid     = document.getElementById('main-ep-grid');
+    const warningAlert = document.getElementById('hdd-warning-alert');
+
+    if (typeof localforage === 'undefined') return;
+
+    try {
+        const keys = await localforage.keys();
+        const handleKeys = keys.filter(k => k.startsWith('handles_'));
+
+        let cleanTarget = superNormalize(currentSlug);
+
+        const matchedKey = handleKeys.find(k => {
+            let keyName = k.replace('handles_', '');
+            let cleanKey = superNormalize(keyName);
+
+            // Filter Season / OVA
+            if (currentSlug.includes('ova') && !keyName.includes('ova')) return false;
+            if (currentSlug.includes('break-time') && !keyName.includes('break-time')) return false;
+
+            // Peka Fuzzy Matching (Komori-san, Komori, ReZero, dll)
+            return cleanTarget.includes(cleanKey) || cleanKey.includes(cleanTarget) || (cleanTarget.length > 5 && cleanKey.includes(cleanTarget.substring(0, 6)));
+        });
+
+        if (matchedKey) {
+            const episodes = await localforage.getItem(matchedKey) || [];
+            
+            if (episodes.length > 0) {
+                if (warningAlert) warningAlert.style.display = 'none';
+                if (mainGrid) {
+                    mainGrid.style.display = 'grid';
+                    
+                    // Direct Link ke Halaman Watch
+                    mainGrid.innerHTML = episodes.map(e => `
+                        <a href="/watch/${currentSlug}/episode-${e.episode}?source=local_hp" class="ep-card" style="border-color: #28a745;">
+                            <i class="fas fa-play" style="color:#28a745; font-size:11px;"></i> Eps ${e.episode}
+                        </a>
+                    `).join('');
+                }
+            }
+        } else {
+            if (warningAlert) warningAlert.style.display = 'block';
+            if (mainGrid && !{{ !empty($selectedAnime['has_local_video']) ? 'true' : 'false' }}) {
+                mainGrid.style.display = 'none';
+            }
+        }
+    } catch(e) { console.error(e); }
+});
+</script>
 </body>
 </html>

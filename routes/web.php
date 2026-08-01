@@ -11,9 +11,9 @@ Route::get('/about', function () {
     return view('about');
 })->name('about');
 
-Route::get('/tools', function () {
-    return view('tools');
-})->name('tools');
+Route::get('/local-player', function () {
+    return view('local-player');
+});
 
 // 3. Detail Anime
 Route::get('/anime/{slug}', [AnimeController::class, 'show'])->name('anime.show');
@@ -24,3 +24,6 @@ Route::get('/watch/{slug}/episode-{eps}', [AnimeController::class, 'watch'])->na
 // 5. Route Streaming Video & Subtitle HDD
 Route::get('/stream-video/{slug}/{filename}', [AnimeController::class, 'streamVideo'])->name('stream.video');
 Route::get('/stream-subtitle/{slug}/{eps}', [AnimeController::class, 'streamSubtitle'])->name('stream.subtitle');
+Route::get('/offline-shell', function () {
+    return view('offline-shell');
+})->name('offline.shell');
