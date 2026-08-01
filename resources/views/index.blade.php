@@ -700,9 +700,9 @@
 
               <!-- SEKSI 1: ANIME POPULER MINGGU INI -->
               <div class="section-header">
-                <h2><i class="fas fa-fire"></i> Populer Minggu Ini</h2>
-                <a href="{{ url('/') }}?browse_all=1" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
-              </div>
+  <h2><i class="fas fa-fire"></i> Populer Minggu Ini</h2>
+  <a href="{{ url('/') }}?browse_all=1&sort=POPULARITY" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
+</div>
               <div class="anime-list">
                 @foreach($popularList ?? [] as $anime)
                   @php
@@ -729,9 +729,9 @@
 
               <!-- SEKSI 2: TERSEDIA DITONTON DI SERVER (ANIME DARI HDD UTAMA LU) -->
               <div class="section-header" style="margin-top: 35px;">
-                <h2><i class="fas fa-play-circle" style="color:#28a745;"></i> Tersedia Ditonton di Server</h2>
-                <a href="{{ url('/') }}?browse_all=1" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
-              </div>
+  <h2><i class="fas fa-play-circle" style="color:#28a745;"></i> Tersedia Ditonton di Server</h2>
+  <a href="{{ url('/') }}?local_only=1" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
+</div>
               <div class="anime-list">
                 @forelse($localServerList ?? [] as $anime)
                   @php
@@ -757,9 +757,9 @@
 
               <!-- SEKSI 3: UPDATE RILIS TERBARU -->
               <div class="section-header" style="margin-top: 35px;">
-                <h2><i class="fas fa-clock"></i> Update Rilis Terbaru</h2>
-                <a href="{{ url('/') }}?browse_all=1" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
-              </div>
+  <h2><i class="fas fa-clock"></i> Update Rilis Terbaru</h2>
+  <a href="{{ url('/') }}?browse_all=1&sort=UPDATED&status=RELEASING" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
+</div>
               <div class="anime-list">
                 @foreach($latestList ?? [] as $anime)
                   @php
@@ -1169,16 +1169,29 @@
 
                             globalCard.classList.add('show');
 
-                            let soundParam = isAudioEnabled ? 'autoplay=1&mute=0' : 'autoplay=1&mute=1';
+                            // Paksa autoplay=1 & mute=1 agar lolos Autoplay Policy Browser
+let soundParam = 'autoplay=1&mute=1&enablejsapi=1';
 
-                            if ((!trailerId || trailerId === 'null') && title) {
-    const searchQuery = encodeURIComponent(title + " official trailer");
+if ((!trailerId || trailerId === 'null') && title) {
+    let cleanTitleForTrailer = title
+        .replace(/(\d+)(?:st|nd|rd|th)[\s\-]*season/gi, 'Season $1')
+        .replace(/rezero/gi, 'Re:Zero');
+
+    const searchQuery = encodeURIComponent(cleanTitleForTrailer + " official trailer");
+    
     videoBox.innerHTML = `
         <iframe src="https://www.youtube-nocookie.com/embed?listType=search&list=${searchQuery}&${soundParam}&controls=0&modestbranding=1"
-                allow="autoplay; encrypted-media"
+                allow="autoplay; encrypted-media; picture-in-picture"
                 title="Trailer Search"></iframe>
     `;
+} else if (trailerId && trailerId !== 'null') {
+    videoBox.innerHTML = `
+        <iframe src="https://www.youtube-nocookie.com/embed/${trailerId}?${soundParam}&controls=0&modestbranding=1"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                title="Trailer Video"></iframe>
+    `;
 }
+
  else if (trailerId && trailerId !== 'null') {
                                 videoBox.innerHTML = `
 <iframe 
