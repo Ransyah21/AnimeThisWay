@@ -183,6 +183,26 @@
         .guide-section-item { margin-bottom: 14px; background: #222226; padding: 12px 14px; border-radius: 10px; border-left: 3px solid var(--orange); }
         .guide-section-item h4 { color: #fff; font-size: 13px; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
         .guide-section-item p { font-size: 11.5px; color: #bbb; line-height: 1.5; margin: 0; }
+
+        /* ANIMASI SLIDE-UP SMOOTH ALA APP NATIVE */
+@keyframes pageSlideUp {
+    from {
+        transform: translateY(100px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+body {
+    background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; 
+    padding: 65px 0 40px; min-height: 100vh; overflow-x: hidden;
+    /* Aktifkan Animasi Entry Transisi Soft */
+    animation: pageSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
     </style>
 </head>
 <body>

@@ -20,7 +20,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
 
     <style>
-      /* FIX 2: ILANGIN HIGHLIGHT BIRU & OUTLINE PAS DI-TAP DI HP */
       * { 
         margin: 0; padding: 0; box-sizing: border-box; 
         -webkit-tap-highlight-color: transparent !important;
@@ -29,7 +28,6 @@
       
       html, body { 
         width: 100%; min-height: 100vh; scroll-behavior: smooth; 
-        /* FIX 1: HILANGKAN DOUBLE SCROLLBAR */
         scrollbar-width: none; 
         -ms-overflow-style: none;
       }
@@ -77,7 +75,6 @@
       #particles-background { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: -2; overflow: hidden; }
       .container { max-width: 1350px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 2; }
 
-      /* NOTIFIKASI TOAST */
       #toast-container {
         position: fixed; bottom: 30px; left: 30px; z-index: 9999999;
         display: flex; flex-direction: column; gap: 10px; pointer-events: none;
@@ -91,7 +88,6 @@
       }
       @keyframes toastIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-      /* NAVBAR ULTIMATE */
       .abt {
         background-color: rgba(18, 18, 20, 0.95); backdrop-filter: blur(12px);
         position: fixed; top: 0; left: 0; right: 0; padding: 10px 25px; z-index: 1001;
@@ -154,7 +150,6 @@
       .nav-hamburger.active .burger-line:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
 
       .nav-menu-eyebrow, .mobile-menu-header { display: none; }
-
       .mobile-bottom-nav { display: none; }
 
       /* FULL WIDTH HERO BANNER */
@@ -386,15 +381,10 @@
         transition: all 0.25s ease; white-space: nowrap; box-shadow: 0 4px 12px rgba(255,162,0,0.2);
       }
 
-      /* FIX 3 & 4: NATIVE BOTTOM SHEET MODAL (BISA SWIPE NAIK-TURUN DI HP) */
       .popup-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
       .popup-modal.visible { display: flex; }
       .popup-modal-content { background-color: #1a1a1d; padding: 25px; border-radius: 16px; width: 100%; max-width: 850px; max-height: 85vh; overflow-y: auto; border: 1px solid rgba(255, 162, 0, 0.3); position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
       .popup-modal-close { position: absolute; top: 15px; right: 18px; background: none; border: none; color: #aaa; font-size: 26px; cursor: pointer; }
-
-      .genre-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; justify-content: center; }
-      .genre-btn { padding: 8px 16px; background: #26262a; border: 1px solid #333; border-radius: 25px; color: #ddd; cursor: pointer; font-weight: 600; font-size: 12.5px; text-decoration: none; transition: all 0.2s; }
-      .genre-btn:hover, .genre-btn.selected { background: #ffa200; color: #121212; border-color: #ffa200; font-weight: 700; }
 
       .pagination-container { margin: 35px 0 20px; display: flex; justify-content: center; gap: 12px; }
       .pagination-btn { padding: 10px 22px; background: #ffa200; color: #121212; font-weight: 700; text-decoration: none; border-radius: 8px; transition: all 0.2s; font-size: 13px; box-shadow: 0 4px 15px rgba(255,162,0,0.2); }
@@ -411,7 +401,6 @@
       #scrollToTopBtn { position: fixed; bottom: 75px; right: 20px; z-index: 1050; width: 44px; height: 44px; border-radius: 50%; background-color: #ffa200; color: #121212; border: none; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateY(100px); transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
       #scrollToTopBtn.visible { opacity: 1; transform: translateY(0); }
 
-      /* STYLING KHUSUS TAMPILAN MOBILE (HP) < 768px */
       @media (max-width: 768px) {
         body { padding-bottom: 65px; }
         #scrollToTopBtn { bottom: 75px; }
@@ -497,7 +486,6 @@
         .mobile-bottom-nav a i { font-size: 17px; }
         .mobile-bottom-nav a.active, .mobile-bottom-nav a:active { color: #ffa200; }
 
-        /* FIX 3 & 4: DESAIN SWIPEABLE BOTTOM SHEET KHUSUS MOBILE */
         .popup-modal {
           align-items: flex-end !important;
           padding: 0 !important;
@@ -517,12 +505,55 @@
         .popup-modal.visible .popup-modal-content {
           transform: translateY(0);
         }
-        /* SWIPE HANDLE (GARIS DI ATAS BOTTOM SHEET) */
         .sheet-drag-handle {
           width: 40px; height: 5px; background: rgba(255,255,255,0.3);
           border-radius: 10px; margin: 0 auto 15px; display: block;
         }
       }
+
+      /* STYLING FILTER BAR MULTI-GENRE */
+      .filter-wrapper-card {
+        background: #161619;
+        border: 1px solid rgba(255, 162, 0, 0.25);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+      }
+      .filter-header {
+        display: flex; justify-content: space-between; align-items: center;
+        font-family: 'Play', sans-serif; font-weight: 700; color: #ffa200;
+        cursor: pointer; font-size: 15px; margin-bottom: 12px;
+      }
+      .genre-pills-grid {
+        display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px;
+      }
+      .genre-pill-item {
+        background: #222226; color: #ccc; border: 1px solid #333;
+        padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+        cursor: pointer; user-select: none; transition: all 0.2s ease;
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .genre-pill-item input[type="checkbox"] { display: none; }
+      .genre-pill-item:hover { border-color: #ffa200; color: #fff; }
+      .genre-pill-item.active {
+        background: #ffa200; color: #121212; border-color: #ffa200; font-weight: 700;
+        box-shadow: 0 0 10px rgba(255, 162, 0, 0.3);
+      }
+
+      .filter-actions-bar {
+        display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #26262a; padding-top: 12px;
+      }
+      .btn-reset-filter {
+        background: #222226; color: #aaa; border: 1px solid #444; padding: 8px 16px;
+        border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer;
+      }
+      .btn-apply-filter {
+        background: #ffa200; color: #121212; border: none; padding: 8px 20px;
+        border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer;
+        box-shadow: 0 4px 12px rgba(255,162,0,0.3);
+      }
+      .btn-apply-filter:hover { background: #ff8c00; }
     </style>
   </head>
   <body>
@@ -578,8 +609,6 @@
 
       <!-- SLIDE DRAWER MENU SIDE-SHEET -->
       <div class="nav-links" id="nav-links-menu">
-
-        <!-- HEADER MENU HP -->
         <div class="mobile-menu-header">
           <span class="mmh-title"><i class="fas fa-fire"></i> Menu Utama</span>
           <button type="button" class="mobile-menu-close" id="mobile-menu-close-btn" aria-label="Tutup menu">
@@ -592,8 +621,8 @@
         <a href="{{ url('/') }}" class="nav-menu-item mobile-hide-drawer-item {{ request()->is('/') && !request('local_only') && empty($selectedSeason) && !request('browse_all') ? 'active' : '' }}">
           <i class="fas fa-house" style="margin-right:10px;"></i> Beranda
         </a>
-        <a href="#" id="genre-popup-btn" class="nav-menu-item">
-          <i class="fas fa-tags" style="margin-right:10px;"></i> Kategori Genre Anime
+        <a href="{{ url('/') }}?browse_all=1" class="nav-menu-item">
+          <i class="fas fa-tags" style="margin-right:10px;"></i> Filter Genre & Kategori
         </a>
 
         <div class="nav-menu-eyebrow mobile-hide-drawer-item">Koleksi Saya</div>
@@ -604,7 +633,7 @@
 
         <div class="nav-menu-eyebrow mobile-hide-drawer-item">Pemutar & Akses</div>
 
-        <a href="#" id="drawer-local-player-btn" class="nav-menu-item mobile-hide-drawer-item" style="color:#ffa200;">
+        <a href="/local-player" id="drawer-local-player-btn" class="nav-menu-item mobile-hide-drawer-item" style="color:#ffa200;">
           <i class="fas fa-folder-plus" style="color:#ffa200; margin-right:10px;"></i> Pemutar Media HP
         </a>
 
@@ -622,7 +651,6 @@
         <a href="{{ route('about') }}" class="nav-menu-item {{ request()->routeIs('about') ? 'active' : '' }}">
           <i class="fas fa-circle-info" style="margin-right:10px;"></i> Tentang Kami
         </a>
-
       </div>
     </nav>
 
@@ -658,10 +686,9 @@
       <div class="container" style="margin-top: {{ empty($bannerList) || !empty($search) || request('local_only') || request('browse_all') ? '80px' : '0px' }};">
         @php
           $currentYear = date('Y');
-          $isFullCatalogMode = request('browse_all') || !empty($search) || !empty($selectedGenre) || !empty($selectedSeason) || request('local_only');
         @endphp
 
-        <!-- TAB DOKUMENTASI MUSIM (Horizontal Scroll di HP) -->
+        <!-- TAB DOKUMENTASI MUSIM -->
         @if(!request('local_only') && empty($search))
         <div class="season-nav">
           <a href="{{ url('/') }}" class="season-tab {{ empty($selectedSeason) && !request('browse_all') ? 'active' : '' }}">
@@ -685,24 +712,63 @@
         </div>
         @endif
 
-        <!-- NOTICE BANNER DENGAN AUTO ROTATE TEXT 10 DETIK -->
+        <!-- NOTICE BANNER -->
         <div class="notice">
-          <p class="notice-text-item" id="notice-dynamic-text">
-            <!-- Teks diauto-rotate via JS tiap 10 Detik -->
-          </p>
+          <p class="notice-text-item" id="notice-dynamic-text"></p>
         </div>
+
+        <!-- FILTER BAR MULTI-GENRE (HANYA MUNCUL SAAT BROWSE / SEARCHING / FILTERING) -->
+        @if(!empty($isFullCatalogMode) && $isFullCatalogMode)
+        <div class="filter-wrapper-card">
+            <div class="filter-header">
+                <span><i class="fas fa-filter" style="color:#ffa200;"></i> Filter Multi-Genre & Kategori</span>
+            </div>
+
+            <form action="{{ url('/') }}" method="GET" id="multi-filter-form">
+                <input type="hidden" name="browse_all" value="1">
+                @if(!empty($selectedSeason))
+                    <input type="hidden" name="season" value="{{ $selectedSeason }}">
+                    <input type="hidden" name="year" value="{{ $selectedYear }}">
+                @endif
+
+                <div class="genre-pills-grid" id="genre-pills-box">
+                    @php
+                        $activeGenres = request('genres', []);
+                        if (is_string($activeGenres)) {
+                            $activeGenres = array_filter(explode(',', $activeGenres));
+                        }
+                    @endphp
+
+                    @foreach($allGenres ?? [] as $g)
+                        @php $isChecked = in_array($g, $activeGenres); @endphp
+                        <label class="genre-pill-item {{ $isChecked ? 'active' : '' }}">
+                            <input type="checkbox" name="genres[]" value="{{ $g }}" {{ $isChecked ? 'checked' : '' }} onchange="this.parentElement.classList.toggle('active', this.checked)">
+                            <span>{{ $g }}</span>
+                        </label>
+                    @endforeach
+                </div>
+
+                <div class="filter-actions-bar">
+                    <button type="button" class="btn-reset-filter" onclick="resetMultiFilter()">
+                        <i class="fas fa-undo"></i> Reset Filter
+                    </button>
+                    <button type="submit" class="btn-apply-filter">
+                        <i class="fas fa-search"></i> Terapkan Filter (<span id="selected-count">0</span> Genre)
+                    </button>
+                </div>
+            </form>
+        </div>
+        @endif
 
         <div id="content">
           <section class="nama">
 
             @if(!$isFullCatalogMode)
-              <!-- TAMPILAN BERANDA UTAMA -->
-
-              <!-- SEKSI 1: ANIME POPULER MINGGU INI -->
+              <!-- BERANDA UTAMA -->
               <div class="section-header">
-  <h2><i class="fas fa-fire"></i> Populer Minggu Ini</h2>
-  <a href="{{ url('/') }}?browse_all=1&sort=POPULARITY" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
-</div>
+                <h2><i class="fas fa-fire"></i> Populer Minggu Ini</h2>
+                <a href="{{ url('/') }}?browse_all=1&sort=POPULARITY" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
+              </div>
               <div class="anime-list">
                 @foreach($popularList ?? [] as $anime)
                   @php
@@ -727,11 +793,11 @@
                 @endforeach
               </div>
 
-              <!-- SEKSI 2: TERSEDIA DITONTON DI SERVER (ANIME DARI HDD UTAMA LU) -->
+              <!-- SEKSI 2: TERSEDIA DITONTON DI SERVER HDD -->
               <div class="section-header" style="margin-top: 35px;">
-  <h2><i class="fas fa-play-circle" style="color:#28a745;"></i> Tersedia Ditonton di Server</h2>
-  <a href="{{ url('/') }}?local_only=1" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
-</div>
+                <h2><i class="fas fa-play-circle" style="color:#28a745;"></i> Tersedia Ditonton di Server</h2>
+                <a href="{{ url('/') }}?local_only=1" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
+              </div>
               <div class="anime-list">
                 @forelse($localServerList ?? [] as $anime)
                   @php
@@ -757,9 +823,9 @@
 
               <!-- SEKSI 3: UPDATE RILIS TERBARU -->
               <div class="section-header" style="margin-top: 35px;">
-  <h2><i class="fas fa-clock"></i> Update Rilis Terbaru</h2>
-  <a href="{{ url('/') }}?browse_all=1&sort=UPDATED&status=RELEASING" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
-</div>
+                <h2><i class="fas fa-clock"></i> Update Rilis Terbaru</h2>
+                <a href="{{ url('/') }}?browse_all=1&sort=UPDATED&status=RELEASING" class="link-view-more">Lihat Semua <i class="fas fa-chevron-right"></i></a>
+              </div>
               <div class="anime-list">
                 @foreach($latestList ?? [] as $anime)
                   @php
@@ -795,8 +861,8 @@
                     Browse All (42 Anime per Halaman)
                   @elseif(!empty($selectedSeason))
                     Anime Musim {{ $selectedSeason }} {{ $selectedYear }}
-                  @elseif(!empty($selectedGenre))
-                    Genre: {{ $selectedGenre }}
+                  @elseif(!empty(request('genres')))
+                    Multi-Genre Filter Active
                   @elseif(!empty($search))
                     Hasil Pencarian: "{{ $search }}"
                   @endif
@@ -843,10 +909,10 @@
 
             @endif
 
-            <!-- PAGINASI DITARUH DI PALING BAWAH -->
+            <!-- PAGINASI -->
             <div class="pagination-container">
               @php
-                $queryExtra = (!empty($search) ? '&search='.urlencode($search) : '') . (!empty($selectedGenre) ? '&genre='.urlencode($selectedGenre) : '') . (!empty($selectedSeason) ? '&season='.urlencode($selectedSeason).'&year='.$selectedYear : '') . (request('browse_all') ? '&browse_all=1' : '') . (request('local_only') ? '&local_only=1' : '');
+                $queryExtra = (!empty($search) ? '&search='.urlencode($search) : '') . (!empty(request('genres')) ? '&genres='.(is_array(request('genres')) ? implode(',', request('genres')) : urlencode(request('genres'))) : '') . (!empty($selectedSeason) ? '&season='.urlencode($selectedSeason).'&year='.$selectedYear : '') . (request('browse_all') ? '&browse_all=1' : '') . (request('local_only') ? '&local_only=1' : '');
               @endphp
 
               @if(isset($page) && $page > 1)
@@ -860,12 +926,12 @@
               @endif
             </div>
 
-            <!-- ELEMEN ANIMASI COUNTDOWN TIMER DI KURSOR -->
+            <!-- COUNTDOWN TIMER BADGE -->
             <div id="cursor-countdown-badge">
               <i class="fas fa-spinner fa-spin"></i> Preview <span id="countdown-number">1</span>s
             </div>
 
-            <!-- SINGLE GLOBAL FLOATING TOOLTIP -->
+            <!-- GLOBAL HOVER CARD -->
             <div id="global-hover-card">
               <div class="hover-video-container" id="global-hover-video-box"></div>
               <div class="hover-preview-body">
@@ -884,7 +950,7 @@
       </div>
     </main>
 
-    <!-- BOTTOM NAVIGATION BAR (3 TAB RINGKAS UNTUK MOBILE) -->
+    <!-- BOTTOM NAVIGATION MOBILE -->
     <div class="mobile-bottom-nav">
       <a href="{{ url('/') }}" class="{{ request()->is('/') && !request('local_only') ? 'active' : '' }}">
         <i class="fas fa-house"></i>
@@ -894,7 +960,7 @@
         <i class="fas fa-bookmark"></i>
         <span>My List</span>
       </a>
-      <a href="#" id="mobile-bottom-localplayer-btn">
+      <a href="/local-player">
         <i class="fas fa-folder-plus"></i>
         <span>Pemutar HP</span>
       </a>
@@ -922,27 +988,7 @@
       </div>
     </div>
 
-    <!-- POPUP FILTER GENRE -->
-    <div id="genre-popup-container" class="popup-modal">
-      <div class="popup-modal-content">
-        <span class="sheet-drag-handle"></span>
-        <button type="button" class="popup-modal-close" id="genre-popup-close">&times;</button>
-        <h3 style="color:#ffa200; margin-bottom: 15px; font-family:'Play'; font-size:20px; text-align:center;"><i class="fas fa-tags"></i> Kategori Genre Anime</h3>
-        <div class="genre-list">
-          <a href="{{ url('/') }}" class="genre-btn {{ empty($selectedGenre) ? 'selected' : '' }}">Semua Genre</a>
-          @forelse($allGenres ?? [] as $genre)
-            <a href="{{ url('/') }}?genre={{ urlencode($genre) }}"
-               class="genre-btn {{ ($selectedGenre ?? '') === $genre ? 'selected' : '' }}">
-              {{ $genre }}
-            </a>
-          @empty
-            <p style="color:#888">Data genre tidak ditemukan.</p>
-          @endforelse
-        </div>
-      </div>
-    </div>
-
-    <!-- NATIVE BOTTOM SHEET MY LIST (SWIPEABLE MODAL) -->
+    <!-- BOTTOM SHEET MY LIST -->
     <div id="mylist-popup-container" class="popup-modal">
       <div class="popup-modal-content">
         <span class="sheet-drag-handle"></span>
@@ -950,25 +996,7 @@
         <h3 style="color:#ffa200; margin-bottom: 20px; font-family:'Play'; font-size:20px; text-align:center;">
           <i class="fas fa-bookmark"></i> Daftar Anime Favorit (My List)
         </h3>
-        <div id="mylist-items-wrapper" class="anime-list" style="grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));">
-        </div>
-      </div>
-    </div>
-
-    <!-- NATIVE BOTTOM SHEET PEMUTAR MEDIA LOKAL HP -->
-    <div id="localplayer-popup-container" class="popup-modal">
-      <div class="popup-modal-content" style="text-align: center;">
-        <span class="sheet-drag-handle"></span>
-        <button type="button" class="popup-modal-close" id="localplayer-popup-close">&times;</button>
-        <h3 style="color:#ffa200; margin-bottom: 15px; font-family:'Play'; font-size:20px;">
-          <i class="fas fa-folder-plus"></i> Pemutar Media Lokal HP
-        </h3>
-        <p style="color:#ccc; font-size:13px; line-height:1.5; margin-bottom:20px;">
-          Akses langsung berkas video anime yang tersimpan di memori HP-mu tanpa makan kuota internet!
-        </p>
-        <a href="/local-player" style="background:#ffa200; color:#121212; padding:12px 24px; border-radius:10px; font-weight:bold; text-decoration:none; display:inline-block; font-size:14px; box-shadow:0 4px 15px rgba(255,162,0,0.3);">
-          <i class="fas fa-play"></i> Buka Pemutar Lokal
-        </a>
+        <div id="mylist-items-wrapper" class="anime-list" style="grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));"></div>
       </div>
     </div>
 
@@ -981,7 +1009,6 @@
         <div class="footer-item">
           <h3><i class="fas fa-compass"></i> Navigasi Utama</h3>
           <p><a href="{{ url('/') }}">Katalog Utama</a></p>
-          <p><a href="#" onclick="document.getElementById('genre-popup-btn').click(); return false;">Kategori Genre</a></p>
           <p><a href="{{ url('/') }}?local_only=1">Koleksi Lokal Server</a></p>
         </div>
         <div class="footer-item">
@@ -1034,47 +1061,11 @@
             } catch(e) {}
         }
 
-        document.addEventListener('DOMContentLoaded', async function() {
-            if (typeof localforage === 'undefined') return;
-            try {
-                const keys = await localforage.keys();
-                const handleKeys = keys.filter(k => k.startsWith('handles_'));
-
-                document.querySelectorAll('.anime-item[data-slug]').forEach(async (card) => {
-                    const slug = card.getAttribute('data-slug');
-                    const matchedKey = handleKeys.find(k => {
-                        let s = k.replace('handles_', '');
-                        return slug.includes(s) || s.includes(slug) || (slug.includes('rezero') && s.includes('rezero'));
-                    });
-
-                    if (matchedKey) {
-                        const episodes = await localforage.getItem(matchedKey) || [];
-                        if (episodes.length > 0) {
-                            const metaInfo = card.querySelector('.anime-meta-info p');
-                            if (metaInfo) {
-                                metaInfo.innerHTML = `<i class="fas fa-mobile-alt" style="color:#28a745;"></i> <span style="color:#28a745; font-weight:bold;"> Tersedia (${episodes.length} Eps)</span>`;
-                            }
-                        }
-                    }
-                });
-            } catch(e) {}
-        });
-
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
-                    .then(reg => console.log('Offline Mode Aktif: SW Registered'))
-                    .catch(err => console.log('SW Gagal:', err));
-            });
-        }
-
         const noticeMessages = [
             `<i class="fas fa-info-circle" style="color:#ffa200;"></i> <strong>Informasi Sistem:</strong> Klik ikon bookmark <i class="fas fa-bookmark" style="color:#ffa200"></i> pada poster anime untuk menyimpannya ke daftar tontonan favorit kamu (My List).`,
             `<i class="fas fa-search" style="color:#ffa200;"></i> <strong>Pencarian Praktis:</strong> Tekan ikon <i class="fas fa-search" style="color:#ffa200;"></i> di navbar untuk mencari judul anime kesukaanmu secara instan!`,
-            `<i class="fas fa-folder-plus" style="color:#ffa200;"></i> <strong>Pemutar Lokal:</strong> Akses menu <strong style="color:#ffa200;"><i class="fas fa-folder-plus"></i> Pemutar Lokal HP</strong> di navbar untuk memutar langsung koleksi video anime di HP-mu.`,
-            `<i class="fas fa-play-circle" style="color:#28a745;"></i> <strong>Koleksi Server:</strong> Lihat seksi "Tersedia Ditonton di Server" untuk memutar langsung anime yang tersimpan di server HDD.`,
-            `<i class="fas fa-play-circle" style="color:#ffa200;"></i> <strong>Fitur Keren:</strong> Tunjuk kursor kamu ke poster anime, tunggu <strong>1 detik countdown</strong> di kursor untuk memutar Trailer!`,
-            `<i class="fas fa-shield-alt" style="color:#ff4d4d;"></i> <strong>Kontrol Usia:</strong> Gunakan toggle <strong style="color:#ff4d4d;">Sensor 18+</strong> di navbar jika ingin mengaktifkan atau mematikan filter blur konten dewasa.`
+            `<i class="fas fa-folder-plus" style="color:#ffa200;"></i> <strong>Pemutar Lokal:</strong> Akses menu <strong style="color:#ffa200;"><i class="fas fa-folder-plus"></i> Pemutar Lokal HP</strong> di navbar untuk memutar langsung koleksi video anime di HP-mu!.`,
+            `<i class="fas fa-play-circle" style="color:#28a745;"></i> <strong>Koleksi Server:</strong> Tonton langsung "Tersedia..." untuk memutar langsung anime yang tersimpan di server kami.`
         ];
 
         let currentNoticeIndex = 0;
@@ -1082,7 +1073,6 @@
         function initAutoRotateNotice() {
             const noticeEl = document.getElementById('notice-dynamic-text');
             if (!noticeEl) return;
-
             noticeEl.innerHTML = noticeMessages[0];
 
             setInterval(() => {
@@ -1112,27 +1102,18 @@
 
             document.querySelectorAll('.anime-item[data-slug]').forEach((item) => {
                 function updatePositions(e) {
-                    let cardWidth = 280;
-                    let cardHeight = 280;
-
-                    let x = e.clientX + 15;
-                    let y = e.clientY + 15;
+                    let cardWidth = 280, cardHeight = 280;
+                    let x = e.clientX + 15, y = e.clientY + 15;
 
                     countdownBadge.style.transform = `translate(${x}px, ${y}px)`;
 
-                    if (x + cardWidth > window.innerWidth - 10) {
-                        x = e.clientX - cardWidth - 15;
-                    }
-                    if (y + cardHeight > window.innerHeight - 10) {
-                        y = e.clientY - cardHeight - 15;
-                    }
+                    if (x + cardWidth > window.innerWidth - 10) x = e.clientX - cardWidth - 15;
+                    if (y + cardHeight > window.innerHeight - 10) y = e.clientY - cardHeight - 15;
 
                     globalCard.style.transform = `translate(${x}px, ${y}px)`;
                 }
 
-                item.addEventListener('mousemove', (e) => {
-                    updatePositions(e);
-                });
+                item.addEventListener('mousemove', updatePositions);
 
                 item.addEventListener('mouseenter', (e) => {
                     if (item.classList.contains('local-hp-card')) return;
@@ -1169,42 +1150,27 @@
 
                             globalCard.classList.add('show');
 
-                            // Paksa autoplay=1 & mute=1 agar lolos Autoplay Policy Browser
-let soundParam = 'autoplay=1&mute=1&enablejsapi=1';
+                            let soundParam = isAudioEnabled ? 'autoplay=1&mute=0&enablejsapi=1' : 'autoplay=1&mute=1&enablejsapi=1';
 
-if ((!trailerId || trailerId === 'null') && title) {
-    let cleanTitleForTrailer = title
-        .replace(/(\d+)(?:st|nd|rd|th)[\s\-]*season/gi, 'Season $1')
-        .replace(/rezero/gi, 'Re:Zero');
+                            if ((!trailerId || trailerId === 'null') && title) {
+                                let cleanTitleForTrailer = title
+                                    .replace(/(\d+)(?:st|nd|rd|th)[\s\-]*season/gi, 'Season $1')
+                                    .replace(/rezero/gi, 'Re:Zero');
 
-    const searchQuery = encodeURIComponent(cleanTitleForTrailer + " official trailer");
-    
-    videoBox.innerHTML = `
-        <iframe src="https://www.youtube-nocookie.com/embed?listType=search&list=${searchQuery}&${soundParam}&controls=0&modestbranding=1"
-                allow="autoplay; encrypted-media; picture-in-picture"
-                title="Trailer Search"></iframe>
-    `;
-} else if (trailerId && trailerId !== 'null') {
-    videoBox.innerHTML = `
-        <iframe src="https://www.youtube-nocookie.com/embed/${trailerId}?${soundParam}&controls=0&modestbranding=1"
-                allow="autoplay; encrypted-media; picture-in-picture"
-                title="Trailer Video"></iframe>
-    `;
-}
-
- else if (trailerId && trailerId !== 'null') {
+                                const searchQuery = encodeURIComponent(cleanTitleForTrailer + " official trailer");
                                 videoBox.innerHTML = `
-<iframe 
-    src="https://www.youtube-nocookie.com/embed/{{ $trailerId }}?autoplay=0&rel=0&enablejsapi=1" 
-    title="Trailer Video" 
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-    allowfullscreen>
-</iframe>
+                                    <iframe src="https://www.youtube-nocookie.com/embed?listType=search&list=${searchQuery}&${soundParam}&controls=0&modestbranding=1"
+                                            allow="autoplay; encrypted-media; picture-in-picture"
+                                            title="Trailer Search"></iframe>
+                                `;
+                            } else if (trailerId && trailerId !== 'null') {
+                                videoBox.innerHTML = `
+                                    <iframe src="https://www.youtube-nocookie.com/embed/${trailerId}?${soundParam}&controls=0&modestbranding=1"
+                                            allow="autoplay; encrypted-media; picture-in-picture"
+                                            title="Trailer Video"></iframe>
                                 `;
                             } else {
-                                videoBox.innerHTML = `
-                                    <div class="hover-fallback-banner" style="background-image: url('${image}');"></div>
-                                `;
+                                videoBox.innerHTML = `<div class="hover-fallback-banner" style="background-image: url('${image}');"></div>`;
                             }
                         }
                     }, 1000);
@@ -1255,7 +1221,6 @@ if ((!trailerId || trailerId === 'null') && title) {
 
         function handleAnimeClick(e, slug, isAdult) {
             let nsfwEnabled = localStorage.getItem('nsfwEnabled') === 'true';
-
             if (isAdult && !nsfwEnabled) {
                 e.preventDefault();
                 pendingAdultSlug = slug;
@@ -1266,109 +1231,32 @@ if ((!trailerId || trailerId === 'null') && title) {
             return true;
         }
 
-        let currentSlide = 0;
-        const slides = document.querySelectorAll('.hero-slide-item');
-        const dots = document.querySelectorAll('.dot-item');
-        let slideInterval;
+        function updateSelectedGenreCount() {
+            const checked = document.querySelectorAll('#genre-pills-box input[type="checkbox"]:checked');
+            const countSpan = document.getElementById('selected-count');
+            if (countSpan) countSpan.innerText = checked.length;
+        }
 
-        function showSlide(index) {
-            if (slides.length === 0) return;
-            slides.forEach((s, i) => {
-                s.classList.toggle('active', i === index);
-                if (dots[i]) dots[i].classList.toggle('active', i === index);
+        function resetMultiFilter() {
+            document.querySelectorAll('#genre-pills-box input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+                cb.parentElement.classList.remove('active');
             });
-            currentSlide = index;
-        }
-
-        function goToSlide(index) {
-            showSlide(index);
-            resetSlideTimer();
-        }
-
-        function nextSlide() {
-            if (slides.length === 0) return;
-            let next = (currentSlide + 1) % slides.length;
-            showSlide(next);
-        }
-
-        function resetSlideTimer() {
-            clearInterval(slideInterval);
-            slideInterval = setInterval(nextSlide, 5000);
-        }
-
-        function getMyList() {
-            return JSON.parse(localStorage.getItem('myAnimeList') || '[]');
-        }
-
-        function saveMyList(list, actionText) {
-            localStorage.setItem('myAnimeList', JSON.stringify(list));
-            updateMyListUI();
-            if (actionText) showToast(actionText);
-        }
-
-        function toggleBookmark(slug, title, image) {
-            let list = getMyList();
-            let index = list.findIndex(item => item.slug === slug);
-            if (index > -1) {
-                let removedItem = list[index];
-                list.splice(index, 1);
-                saveMyList(list, `Dihapus dari My List: <strong>${removedItem.title || title || 'Anime'}</strong>`);
-            } else {
-                list.push({ slug, title, image });
-                saveMyList(list, `Ditambahkan ke My List: <strong>${title}</strong>`);
-            }
-        }
-
-        function updateMyListUI() {
-            let list = getMyList();
-            let countEl = document.getElementById('mylist-count');
-            if (countEl) countEl.innerText = list.length;
-
-            document.querySelectorAll('.anime-item[data-slug]').forEach(item => {
-                let slug = item.getAttribute('data-slug');
-                let btn = item.querySelector('.btn-bookmark');
-                if (btn && slug) {
-                    let isBookmarked = list.some(i => i.slug === slug);
-                    btn.classList.toggle('active', isBookmarked);
-                }
-            });
-
-            let wrapper = document.getElementById('mylist-items-wrapper');
-            if (wrapper) {
-                if (list.length === 0) {
-                    wrapper.innerHTML = `<p style="color:#888; text-align:center; grid-column:1/-1; padding:30px;">Belum ada anime favorit yang kamu simpan.</p>`;
-                } else {
-                    wrapper.innerHTML = list.map(item => `
-                        <div class="anime-item">
-                            <button type="button" class="btn-bookmark active" onclick="toggleBookmark('${item.slug}', '${addslashes(item.title)}', '${item.image}')">
-                                <i class="fas fa-bookmark"></i>
-                            </button>
-                            <a href="/anime/${item.slug}" class="anime-image-link">
-                                <img src="${item.image}">
-                            </a>
-                            <div class="anime-details">
-                                <h3 class="anime-title"><a href="/anime/${item.slug}">${item.title}</a></h3>
-                                <button onclick="toggleBookmark('${item.slug}', '', '')" style="background:#ff4d4d; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; margin-top:5px; width:100%;"><i class="fas fa-trash"></i> Unlist / Hapus</button>
-                            </div>
-                        </div>
-                    `).join('');
-                }
-            }
-        }
-
-        function addslashes(str) {
-            return (str + '').replace(/[\\"']/g, '\\$&').replace(/\u0000/g, '\\0');
+            updateSelectedGenreCount();
+            window.location.href = "{{ url('/') }}?browse_all=1";
         }
 
         document.addEventListener("DOMContentLoaded", () => {
-            updateMyListUI();
-            updateNsfwStateUI();
-            resetSlideTimer();
-            initAutoRotateNotice();
+            updateSelectedGenreCount();
+            document.querySelectorAll('#genre-pills-box input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', updateSelectedGenreCount);
+            });
 
+            updateNsfwStateUI();
+            initAutoRotateNotice();
             setTimeout(initHoverTrailerPreview, 300);
 
-            // LOGIKA HAMBURGER & DRAWER MOBILE
+            // HAMBURGER DRAWER MOBILE
             const hamburgerBtn   = document.getElementById('hamburger-btn');
             const navLinksMenu   = document.getElementById('nav-links-menu');
             const mobileCloseBtn = document.getElementById('mobile-menu-close-btn');
@@ -1392,109 +1280,13 @@ if ((!trailerId || trailerId === 'null') && title) {
             }
             mobileCloseBtn?.addEventListener('click', closeMobileMenu);
 
-            document.querySelectorAll('.nav-links a.nav-menu-item').forEach(link => {
-                link.addEventListener('click', () => {
-                    if (window.innerWidth <= 768) {
-                        setTimeout(closeMobileMenu, 150);
-                    }
-                });
-            });
-
-            // LOGIKA BOTTOM SHEET GESTURE / SWIPE CLOSE UNTUK MOBILE
-            document.querySelectorAll('.popup-modal').forEach(modal => {
-                let startY = 0;
-                let currentY = 0;
-                const content = modal.querySelector('.popup-modal-content');
-
-                if (content) {
-                    content.addEventListener('touchstart', (e) => {
-                        startY = e.touches[0].clientY;
-                    }, { passive: true });
-
-                    content.addEventListener('touchmove', (e) => {
-                        currentY = e.touches[0].clientY;
-                        let diff = currentY - startY;
-                        if (diff > 0 && content.scrollTop === 0) {
-                            content.style.transform = `translateY(${diff}px)`;
-                        }
-                    }, { passive: true });
-
-                    content.addEventListener('touchend', () => {
-                        let diff = currentY - startY;
-                        if (diff > 100 && content.scrollTop === 0) {
-                            modal.classList.remove('visible');
-                            document.body.classList.remove('no-scroll');
-                        }
-                        content.style.transform = '';
-                        startY = 0; currentY = 0;
-                    });
-                }
-            });
-
-            // BOTTOM NAV MOBILE EVENT HANDLERS
-            const mobileMylistBtn = document.getElementById('mobile-bottom-mylist-btn');
-            const mobileLocalPlayerBtn = document.getElementById('mobile-bottom-localplayer-btn');
-            const localPlayerPopup = document.getElementById('localplayer-popup-container');
-            const localPlayerClose = document.getElementById('localplayer-popup-close');
-
-            mobileMylistBtn?.addEventListener('click', (e) => {
-                e.preventDefault();
-                document.getElementById('mylist-btn')?.click();
-            });
-
-            mobileLocalPlayerBtn?.addEventListener('click', (e) => {
-                e.preventDefault();
-                if (window.innerWidth <= 768) {
-                    localPlayerPopup?.classList.add('visible');
-                    document.body.classList.add('no-scroll');
-                } else {
-                    window.location.href = '/local-player';
-                }
-            });
-
-            document.getElementById('drawer-local-player-btn')?.addEventListener('click', (e) => {
-                e.preventDefault();
-                window.location.href = '/local-player';
-            });
-
-            localPlayerClose?.addEventListener('click', () => {
-                localPlayerPopup?.classList.remove('visible');
-                document.body.classList.remove('no-scroll');
-            });
-
-            localPlayerPopup?.addEventListener('click', (e) => {
-                if (e.target === localPlayerPopup) {
-                    localPlayerPopup.classList.remove('visible');
-                    document.body.classList.remove('no-scroll');
-                }
-            });
-
-            const audioBtn = document.getElementById('audio-toggle-btn');
-            if (audioBtn) {
-                audioBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    isAudioEnabled = !isAudioEnabled;
-                    const label = document.getElementById('audio-state-label');
-                    if (isAudioEnabled) {
-                        audioBtn.querySelector('i').className = 'fas fa-volume-up';
-                        audioBtn.style.color = '#ffa200';
-                        if (label) label.innerText = 'ON';
-                        showToast('Suara trailer & efek kursor: <strong>AKTIF</strong>');
-                    } else {
-                        audioBtn.querySelector('i').className = 'fas fa-volume-mute';
-                        audioBtn.style.color = '#888';
-                        if (label) label.innerText = 'OFF';
-                        showToast('Suara trailer & efek kursor: <strong>BISU</strong>');
-                    }
-                });
-            }
-
             const splashScreen = document.getElementById('splash-screen');
             if (splashScreen) {
                 splashScreen.classList.add('hidden');
                 setTimeout(() => { splashScreen.style.display = 'none'; }, 500);
             }
 
+            // SEARCH TOGGLE
             const searchWrapper = document.getElementById('nav-search-wrapper');
             const searchToggleBtn = document.getElementById('nav-search-toggle-btn');
             const searchInput = document.getElementById('nav-search-input');
@@ -1514,129 +1306,23 @@ if ((!trailerId || trailerId === 'null') && title) {
                         }
                     }
                 });
-
-                document.addEventListener('click', (e) => {
-                    if (window.innerWidth > 768 && !searchWrapper.contains(e.target) && searchInput.value.trim() === '') {
-                        searchWrapper.classList.remove('active');
-                    }
-                });
             }
 
-            const nsfwToggleBtn = document.getElementById('nsfw-toggle-btn');
-            if (nsfwToggleBtn) {
-                nsfwToggleBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    let current = localStorage.getItem('nsfwEnabled') === 'true';
-                    localStorage.setItem('nsfwEnabled', (!current).toString());
-                    updateNsfwStateUI();
-                });
-            }
-
-            const agePopup = document.getElementById('age-warning-popup');
-            const ageClose = document.getElementById('age-popup-close');
-            const btnConfirmAge = document.getElementById('btn-confirm-age');
-            const btnDenyAge = document.getElementById('btn-deny-age');
-
-            if (btnConfirmAge && agePopup) {
-                btnConfirmAge.addEventListener('click', () => {
-                    localStorage.setItem('nsfwEnabled', 'true');
-                    updateNsfwStateUI();
-                    agePopup.classList.remove('visible');
-                    document.body.classList.remove('no-scroll');
-                    if (pendingAdultSlug) {
-                        window.location.href = '/anime/' + pendingAdultSlug;
-                    }
-                });
-                btnDenyAge?.addEventListener('click', () => {
-                    agePopup.classList.remove('visible');
-                    document.body.classList.remove('no-scroll');
-                    pendingAdultSlug = null;
-                });
-                ageClose?.addEventListener('click', () => {
-                    agePopup.classList.remove('visible');
-                    document.body.classList.remove('no-scroll');
-                    pendingAdultSlug = null;
-                });
-            }
-
-            const scrollToTopBtn = document.getElementById('scrollToTopBtn');
-            if (scrollToTopBtn) {
-                window.addEventListener('scroll', () => {
-                    scrollToTopBtn.classList.toggle('visible', window.scrollY > 400);
-                });
-                scrollToTopBtn.addEventListener('click', () => {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                });
-            }
-
-            const genreBtn = document.getElementById('genre-popup-btn');
-            const genrePopup = document.getElementById('genre-popup-container');
-            const genreClose = document.getElementById('genre-popup-close');
-            if (genreBtn && genrePopup) {
-                genreBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    genrePopup.classList.add('visible');
-                    document.body.classList.add('no-scroll');
-                    if (window.innerWidth <= 768) closeMobileMenu();
-                });
-                genreClose?.addEventListener('click', () => {
-                    genrePopup.classList.remove('visible');
-                    document.body.classList.remove('no-scroll');
-                });
-                genrePopup.addEventListener('click', (e) => {
-                    if (e.target === genrePopup) {
-                        genrePopup.classList.remove('visible');
-                        document.body.classList.remove('no-scroll');
-                    }
-                });
-            }
-
-            const mylistBtn = document.getElementById('mylist-btn');
-            const mylistPopup = document.getElementById('mylist-popup-container');
-            const mylistClose = document.getElementById('mylist-popup-close');
-            if (mylistBtn && mylistPopup) {
-                mylistBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    updateMyListUI();
-                    mylistPopup.classList.add('visible');
-                    document.body.classList.add('no-scroll');
-                    if (window.innerWidth <= 768) closeMobileMenu();
-                });
-                mylistClose?.addEventListener('click', () => {
-                    mylistPopup.classList.remove('visible');
-                    document.body.classList.remove('no-scroll');
-                });
-                mylistPopup.addEventListener('click', (e) => {
-                    if (e.target === mylistPopup) {
-                        mylistPopup.classList.remove('visible');
-                        document.body.classList.remove('no-scroll');
-                    }
-                });
-            }
-
+            // GRID / LIST SWITCHER
             const btnGrid = document.getElementById('btn-grid-view');
             const btnList = document.getElementById('btn-list-view');
             const animeContainer = document.getElementById('anime-list-container');
-
-            const savedView = localStorage.getItem('animeViewMode');
-            if (savedView === 'list' && animeContainer) {
-                animeContainer.classList.add('list-mode');
-                btnList?.classList.add('active');
-                btnGrid?.classList.remove('active');
-            }
 
             btnGrid?.addEventListener('click', () => {
                 if (animeContainer) animeContainer.classList.remove('list-mode');
                 btnGrid.classList.add('active');
                 btnList.classList.remove('active');
-                localStorage.setItem('animeViewMode', 'grid');
             });
 
             btnList?.addEventListener('click', () => {
                 if (animeContainer) animeContainer.classList.add('list-mode');
                 btnList.classList.add('active');
                 btnGrid.classList.remove('active');
-                localStorage.setItem('animeViewMode', 'list');
             });
         });
     </script>

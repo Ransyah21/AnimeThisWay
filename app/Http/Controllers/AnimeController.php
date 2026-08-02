@@ -71,7 +71,6 @@ class AnimeController extends Controller
         return null;
     }
 
-    // Helper khusus ambil data anime lokal HDD + Cover AniList yang Valid
     private function getLocalServerAnimeList($folders)
     {
         $localServerList = [];
@@ -131,15 +130,20 @@ class AnimeController extends Controller
 
     public function index(Request $request)
     {
-        $page           = (int) $request->get('page', 1);
-        $search         = trim($request->get('search', ''));
-        $selectedGenre  = $request->get('genre', '');
-        $browseAll      = $request->get('browse_all', 0);
-        $sortParam      = $request->get('sort', '');
-        $localOnly      = $request->get('local_only', 0);
+        $page          = (int) $request->get('page', 1);
+        $search        = trim($request->get('search', ''));
+        $browseAll     = $request->get('browse_all', 0);
+        $sortParam     = $request->get('sort', '');
+        $localOnly     = $request->get('local_only', 0);
 
-        $currentYear   = (int) date('Y');
-        $currentMonth  = (int) date('n');
+        // Tangkap Array Multi-Genre
+        $selectedGenres = $request->get('genres', []);
+        if (is_string($selectedGenres)) {
+            $selectedGenres = array_filter(explode(',', $selectedGenres));
+        }
+
+        $currentYear  = (int) date('Y');
+        $currentMonth = (int) date('n');
 
         $autoSeason = 'WINTER';
         if ($currentMonth >= 3 && $currentMonth <= 5) $autoSeason = 'SPRING';
@@ -152,7 +156,18 @@ class AnimeController extends Controller
         $basePath = $this->getStoragePath();
         $folders = File::exists($basePath) ? File::directories($basePath) : [];
 
-        $isFullCatalogMode = $browseAll || !empty($search) || !empty($selectedGenre) || !empty($selectedSeason) || $localOnly;
+        // Daftar Genre Lengkap Komplit (Main Genres + Themes/Sub-Genres)
+        $allGenres = [
+            'Action', 'Adventure', 'Avant Garde', 'Boys Love', 'Comedy', 'Drama', 
+            'Fantasy', 'Girls Love', 'Gourmet', 'Horror', 'Mystery', 'Romance', 
+            'Sci-Fi', 'Slice of Life', 'Sports', 'Supernatural', 'Suspense',
+            'Isekai', 'Cyberpunk', 'Harem', 'Psychological', 'School', 'Mecha', 
+            'Military', 'Music', 'Parody', 'Super Power', 'Survival', 'Time Travel', 
+            'Vampire', 'Video Game', 'Workplace', 'Historical', 'Martial Arts'
+        ];
+
+        // Status Full Catalog Mode (Cuma Aktif Pas Browse All, Search, Filter Genre, atau Season)
+        $isFullCatalogMode = (bool) ($browseAll || !empty($search) || !empty($selectedGenres) || !empty($selectedSeason) || $localOnly);
 
         if ($isFullCatalogMode) {
             if ($localOnly) {
@@ -171,37 +186,33 @@ class AnimeController extends Controller
                     $sortQuery = 'POPULARITY_DESC';
                 }
 
-                $cacheKey = 'cat_full_v99_p' . $page . '_s' . Str::slug($search) . '_g' . Str::slug($selectedGenre) . '_sea' . $selectedSeason . '_sort' . $sortParam;
-                $apiResult = Cache::remember($cacheKey, now()->addHours(3), function () use ($page, $search, $selectedGenre, $selectedSeason, $selectedYear, $sortQuery, $statusQuery, $formatQuery) {
-                    return $this->fetchFromAniList($page, $search, $selectedGenre, $selectedSeason, $selectedYear, $sortQuery, 42, $statusQuery, $formatQuery);
+                $cacheKey = 'cat_full_v100_p' . $page . '_s' . Str::slug($search) . '_g' . implode('-', $selectedGenres) . '_sea' . $selectedSeason . '_sort' . $sortParam;
+                $apiResult = Cache::remember($cacheKey, now()->addHours(3), function () use ($page, $search, $selectedGenres, $selectedSeason, $selectedYear, $sortQuery, $statusQuery, $formatQuery) {
+                    return $this->fetchFromAniList($page, $search, $selectedGenres, $selectedSeason, $selectedYear, $sortQuery, 42, $statusQuery, $formatQuery);
                 });
 
                 $animeList = $this->attachLocalFolderData($apiResult['items'] ?? [], $folders);
                 $hasNextPage = $apiResult['hasNextPage'] ?? false;
             }
 
-            $allGenres = ['Action', 'Adventure', 'Comedy', 'Drama', 'Ecchi', 'Fantasy', 'Horror', 'Mecha', 'Romance', 'Sci-Fi', 'Slice of Life', 'Supernatural'];
-            return view('index', compact('animeList', 'page', 'search', 'selectedGenre', 'allGenres', 'hasNextPage', 'selectedSeason', 'selectedYear', 'browseAll'));
+            return view('index', compact('animeList', 'page', 'search', 'selectedGenres', 'allGenres', 'hasNextPage', 'selectedSeason', 'selectedYear', 'browseAll', 'isFullCatalogMode'));
         }
 
         // Beranda Utama (3 Seksi Terpisah)
-        $popularList = Cache::remember('home_popular_v99_' . $autoSeason . '_' . $currentYear, now()->addHours(4), function () use ($currentYear, $autoSeason) {
-            return $this->fetchFromAniList(1, '', '', $autoSeason, $currentYear, 'TRENDING_DESC', 12)['items'];
+        $popularList = Cache::remember('home_popular_v100_' . $autoSeason . '_' . $currentYear, now()->addHours(4), function () use ($currentYear, $autoSeason) {
+            return $this->fetchFromAniList(1, '', [], $autoSeason, $currentYear, 'TRENDING_DESC', 12)['items'];
         });
 
-        // Seksi Server HDD Local (Pakai Helper yang Bener!)
         $localServerList = $this->getLocalServerAnimeList($folders);
 
-        // Update Rilis Terbaru (Murni Series Ongoing)
-        $latestList = Cache::remember('home_latest_v99', now()->addMinutes(20), function () {
-            return $this->fetchFromAniList(1, '', '', '', null, 'UPDATED_AT', 12, ['RELEASING'], ['TV', 'TV_SHORT'])['items'];
+        $latestList = Cache::remember('home_latest_v100', now()->addMinutes(20), function () {
+            return $this->fetchFromAniList(1, '', [], '', null, 'UPDATED_AT', 12, ['RELEASING'], ['TV', 'TV_SHORT'])['items'];
         });
 
         $popularList = $this->attachLocalFolderData($popularList, $folders);
         $latestList  = $this->attachLocalFolderData($latestList, $folders);
-        $allGenres   = ['Action', 'Adventure', 'Comedy', 'Drama', 'Ecchi', 'Fantasy', 'Horror', 'Mecha', 'Romance', 'Sci-Fi', 'Slice of Life', 'Supernatural'];
 
-        return view('index', compact('popularList', 'localServerList', 'latestList', 'page', 'search', 'selectedGenre', 'allGenres', 'selectedSeason', 'selectedYear', 'browseAll'));
+        return view('index', compact('popularList', 'localServerList', 'latestList', 'page', 'search', 'selectedGenres', 'allGenres', 'selectedSeason', 'selectedYear', 'browseAll', 'isFullCatalogMode'));
     }
 
     private function attachLocalFolderData($items, $folders)
@@ -241,14 +252,14 @@ class AnimeController extends Controller
         return $animeList;
     }
 
-    private function fetchFromAniList($page, $search = '', $genre = '', $season = '', $year = null, $sort = 'POPULARITY_DESC', $perPage = 42, $statusIn = null, $formatIn = null)
+    private function fetchFromAniList($page, $search = '', $genres = [], $season = '', $year = null, $sort = 'POPULARITY_DESC', $perPage = 42, $statusIn = null, $formatIn = null)
     {
         try {
             $query = '
-            query ($page: Int, $perPage: Int, $search: String, $genre: String, $season: MediaSeason, $seasonYear: Int, $status_in: [MediaStatus], $format_in: [MediaFormat], $sort: [MediaSort]) {
+            query ($page: Int, $perPage: Int, $search: String, $genre_in: [String], $season: MediaSeason, $seasonYear: Int, $status_in: [MediaStatus], $format_in: [MediaFormat], $sort: [MediaSort]) {
               Page (page: $page, perPage: $perPage) {
                 pageInfo { hasNextPage }
-                media (search: $search, genre: $genre, season: $season, seasonYear: $seasonYear, status_in: $status_in, format_in: $format_in, sort: $sort, type: ANIME) {
+                media (search: $search, genre_in: $genre_in, season: $season, seasonYear: $seasonYear, status_in: $status_in, format_in: $format_in, sort: $sort, type: ANIME) {
                   title { romaji english }
                   coverImage { extraLarge large }
                   averageScore
@@ -268,7 +279,7 @@ class AnimeController extends Controller
 
             $variables = ['page' => $page, 'perPage' => $perPage, 'sort' => [$sort]];
             if (!empty($search)) $variables['search'] = $search;
-            if (!empty($genre)) $variables['genre'] = $genre;
+            if (!empty($genres) && is_array($genres)) $variables['genre_in'] = array_values($genres);
             if (!empty($season)) $variables['season'] = $season;
             if (!empty($year)) $variables['seasonYear'] = $year;
             if ($statusIn) $variables['status_in'] = $statusIn;
@@ -342,7 +353,7 @@ class AnimeController extends Controller
             $hasVideo = count($episodes) > 0;
         }
 
-        $animeDetail = Cache::remember('detail_info_v99_' . $slug, now()->addDays(7), function () use ($slug, $folderTitle) {
+        $animeDetail = Cache::remember('detail_info_v100_' . $slug, now()->addDays(7), function () use ($slug, $folderTitle) {
             try {
                 $searchQuery = str_replace('-', ' ', $slug);
                 $searchQuery = preg_replace('/(\d+)(?:st|nd|rd|th)[\s\-]*season/i', 'Season $1', $searchQuery);
