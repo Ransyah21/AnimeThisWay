@@ -56,15 +56,18 @@
             margin-bottom: 25px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); position: relative;
         }
 
+        /* FIX FRAME POSTER SUPAYA TIDAK ADA RUANG KOSONG HITAM / KEPOTONG */
         .poster-box {
             position: relative; border-radius: 14px; overflow: hidden;
             border: 1px solid var(--border-line); box-shadow: 0 10px 30px rgba(0,0,0,0.7);
-            background: #18181b; min-height: 350px;
+            background: #18181b; width: 100%; height: fit-content; align-self: start;
         }
-        .poster-box img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
+        .poster-box img { 
+            width: 100%; height: auto; aspect-ratio: 2/3; object-fit: cover; display: block; 
+        }
 
         .title-jp {
-            font-family: 'Play', sans-serif; font-size: 34px; color: #fff;
+            font-family: 'Play', sans-serif; font-size: clamp(22px, 4vw, 34px); color: #fff;
             margin-bottom: 4px; line-height: 1.2;
         }
         .title-native { color: var(--accent); font-size: 14px; font-weight: 600; margin-bottom: 20px; }
@@ -135,8 +138,8 @@
         }
 
         @media (max-width: 850px) {
-            .hero-card { grid-template-columns: 1fr; }
-            .poster-box { max-width: 200px; margin: 0 auto; }
+            .hero-card { grid-template-columns: 1fr; padding: 20px; }
+            .poster-box { max-width: 220px; margin: 0 auto 10px; }
             .details-grid { grid-template-columns: 1fr; }
         }
     </style>
@@ -146,7 +149,6 @@
 <div class="container">
     @php
         $prevUrl = url()->previous();
-        // Cek jika halaman sebelumnya berasal dari /watch atau sama dengan halaman sekarang, lempar langsung ke Beranda (/)
         $backLink = (str_contains($prevUrl, '/watch/') || $prevUrl == url()->current()) ? url('/') : $prevUrl;
     @endphp
 
@@ -251,12 +253,9 @@
 function extractSeasonNum(str) {
     if (!str) return null;
     const cleanStr = str.toLowerCase();
-    
-    // Tangkap angka sebelum st/nd/rd/th season (termasuk typos 4rd)
     const ordinalMatch = cleanStr.match(/(\d+)(?:st|nd|rd|th)[\s\-]*season/i);
     if (ordinalMatch) return parseInt(ordinalMatch[1]);
 
-    // Tangkap format season 4, season-4, atau s4
     const standardMatch = cleanStr.match(/season[\s\-]?(\d+)|(?:^|[^a-z0-9])s(\d{1,2})(?:[^a-z0-9]|$)/i);
     if (standardMatch) return parseInt(standardMatch[1] || standardMatch[2]);
 
@@ -279,6 +278,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     if (hasServerVideo) {
         if (warningAlert) warningAlert.style.display = 'none';
+        if (mainGrid) mainGrid.style.display = 'grid';
         return;
     }
 
@@ -295,24 +295,17 @@ document.addEventListener('DOMContentLoaded', async function() {
             let keyName   = k.replace('handles_', '');
             let keySeason = extractSeasonNum(keyName);
 
-            // Cek Season Strict
             if (targetSeason !== null) {
-                if (keySeason === null || targetSeason !== keySeason) {
-                    return false;
-                }
+                if (keySeason === null || targetSeason !== keySeason) return false;
             } else {
-                if (keySeason !== null && keySeason > 1) {
-                    return false;
-                }
+                if (keySeason !== null && keySeason > 1) return false;
             }
 
             if (currentSlug.includes('ova') && !keyName.toLowerCase().includes('ova')) return false;
             if (currentSlug.includes('break-time') && !keyName.toLowerCase().includes('break-time')) return false;
 
             let cleanKey = superNormalize(keyName);
-            return cleanTarget === cleanKey || 
-                   cleanTarget.includes(cleanKey) || 
-                   cleanKey.includes(cleanTarget);
+            return cleanTarget === cleanKey || cleanTarget.includes(cleanKey) || cleanKey.includes(cleanTarget);
         });
 
         if (matchedKey) {
